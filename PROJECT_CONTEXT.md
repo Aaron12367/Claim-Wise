@@ -32,15 +32,17 @@ An AI system that checks whether an insurance claim decision (approved or reject
 ## 3. Repo structure
 
 ```
-claim-fighter/
-├── ml/              # Person 1 — model training, risk scoring
-├── rag/             # You — PDF extraction, chunking, embeddings, retrieval
-├── agents/          # Orchestration logic (simplified — see Section 6)
+(repo root)
+├── ml/              # model training and risk scoring; dataset CSV in ml/data/
+├── rag/             # PDF extraction, chunking, embeddings, retrieval; PDFs in rag/data/
+├── agents/          # orchestration logic (simplified, see Section 6)
 ├── backend/         # FastAPI app, wires everything together
-├── frontend/        # UI (already complete)
-├── CONTRACTS.md     # Shared data format between components — do not break without updating all callers
+├── frontend/        # minimal single-page UI
+├── CONTRACTS.md     # already exists: data shapes between components
 └── PROJECT_CONTEXT.md   # this file
 ```
+
+`rag/data/` and `ml/data/` already exist and contain the source IRDAI PDF and the dataset CSV. Create all other folders and files yourself.
 
 Each component owns its own folder. Do not edit another component's folder unless explicitly asked to integrate — flag it instead and ask.
 
@@ -49,11 +51,13 @@ Each component owns its own folder. Do not edit another component's folder unles
 ## 4. Data contracts (the shape everything agrees on)
 
 ```json
-Claim input:   {"amount": float, "diagnosis_code": str, "hospital_type": str, "policy_tenure": int, "description": str}
+Claim input:   {"age": int, "sex": str, "bmi": float, "children": int, "smoker": str, "region": str, "description": str}
 ML output:     {"risk_score": float}            // 0.0–1.0
 RAG output:    {"clause_id": str, "clause_text": str}
 Final output:  {"decision": str, "score": float, "clause": str, "reasoning": str}
 ```
+
+The structured fields (`age` through `region`) mirror the columns of the ML dataset in `ml/data/`; `description` is the free-text claim situation or rejection reason, used only by RAG. **Check the real column names and types in the CSV before building ML. If they differ from the line above, update this section and `CONTRACTS.md` to match the dataset, never the other way round.**
 
 If you change any of these shapes, update `CONTRACTS.md` in the same commit, and check whether `backend/` or `agents/` code consumes the old shape.
 
@@ -61,8 +65,8 @@ If you change any of these shapes, update `CONTRACTS.md` in the same commit, and
 
 ## 5. RAG pipeline — build order (this is the critical path right now)
 
-1. **Extraction** ✅ — `pdfplumber`, pulls raw text from IRDAI PDFs in `rag/data/`.
-2. **Hindi filtering** 🟡 — many IRDAI circulars repeat content in English and Hindi. Filter to English-only using Unicode range detection (Devanagari: `\u0900-\u097F`) before chunking, not after — chunking first then filtering risks chunks with mixed/broken language content.
+1. **Extraction** — `pdfplumber`, pulls raw text from IRDAI PDFs in `rag/data/`.
+2. **Hindi filtering** — many IRDAI circulars repeat content in English and Hindi. Filter to English-only using Unicode range detection (Devanagari: `\u0900-\u097F`) before chunking, not after — chunking first then filtering risks chunks with mixed/broken language content.
 3. **Chunking** — split cleaned text into ~200–400 word pieces, ideally not mid-clause. Numbered regulation clauses should stay intact per chunk where possible.
 4. **Embedding** — `sentence-transformers`, model `all-MiniLM-L6-v2` (English only — documented limitation, see Section 7).
 5. **Vector storage** — FAISS, local, no external service needed.
@@ -114,7 +118,7 @@ GET /health
 
 - `backend/main.py` imports `decide` from `agents/pipeline.py` and returns its result. No business logic lives in the backend itself.
 - Validate the request body with a Pydantic model matching the Claim input shape; return a clear 422 on missing or wrong-typed fields.
-- Enable CORS for the frontend's origin so the already-built UI can call the API.
+- Enable CORS for the frontend's origin so the frontend can call the API.
 - Build and test with a hardcoded response first, then swap in the real `decide()` once it exists.
 
 ---
@@ -130,6 +134,8 @@ A passing run is not "code executes without errors." RAG is correct only if retr
 | 3 | "Claim rejected based on assumption that the treatment was not needed" | No repudiation on presumptions and conjecture; reasons must cite the policy | _fill in_ |
 | 4 | "Claim rejected because of a delay in intimating the insurer" | Technical grounds such as delay in intimation | _fill in_ |
 | 5 | "Cashless request not answered for several hours" | Cashless claim decision timelines | _fill in_ |
+
+These topics are expectations written without reading the PDF. If the source document genuinely does not contain a topic, say so and replace that case with a topic the PDF does cover; do not force a bad match. Print the top 3 retrieved chunks per case, not only the top 1.
 
 If a case fails, fix chunking or retrieval before moving on. Do not weaken the test. Never fill in a `clause_id` without opening the source PDF and confirming it.
 
@@ -154,6 +160,7 @@ Given the compressed timeline, the following were cut. An agentic tool should NO
 ## 7. Known constraints and honest caveats (for the report/eval, not to silently "fix")
 
 - No public, real, row-level dataset of actual approved/rejected claims with reasons exists (insurer data is confidential). ML model is trained on a public proxy classification dataset (e.g. Kaggle insurance claim datasets), not IRDAI-linked claim-decision data. RAG uses real IRDAI regulation text. These two data sources are intentionally separate — say this plainly if asked, it's a legitimate and defensible constraint every project in this space hits.
+- Dataset labels: the common Kaggle insurance datasets are either (a) real medical-cost data with a `charges` column and no claim label, or (b) a derived variant where a claim label was layered on top of that data. If the CSV has no real claim label, derive a binary high-risk label (for example `charges` above the 75th percentile), say so in a code comment and in the report, and never describe it as real claim-decision data. The features are real; the label is derived.
 - RAG accuracy on legal/regulatory text is the highest-risk, most-scrutinized part of the system. Any agentic tool working on this repo should prioritize retrieval correctness over speed or feature breadth here.
 
 ---
@@ -169,7 +176,7 @@ Given the compressed timeline, the following were cut. An agentic tool should NO
 
 ## 9. Instructions for an agentic coding tool working on this repo
 
-1. Read this file fully before writing code. First create `CONTRACTS.md` from Section 4, then build components in the order given in Section 8.
+1. Read this file and `CONTRACTS.md` fully before writing code. Build components in the order given in Section 8, one per request, and stop after each so the owner can review.
 2. Work inside one component folder at a time; don't touch others without being asked.
 3. Do not silently re-add cut scope (Section 6) even if it seems like an improvement — ask first.
 4. Prefer small, testable, committed increments over large unexplained rewrites.
