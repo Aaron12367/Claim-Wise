@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pytest
 
 from ml.config import DatasetConfig, TrainingConfig
@@ -147,6 +148,99 @@ def test_evaluate_from_csv_returns_metrics(
     assert "risk" in metrics["structured"]
     assert "fraud" in metrics["structured"]
     assert "held-out" in metrics["notes"]
+    assert "quality_gate" not in metrics
+
+
+def test_quality_gate_passes_synthetic_accuracy(
+    tmp_path,
+    synthetic_df,
+    dataset_config,
+    training_config,
+):
+    dataset_path = _write_dataset(tmp_path, synthetic_df)
+    output_dir = tmp_path / "artifacts"
+    train_from_csv(
+        dataset_path=dataset_path,
+        output_dir=output_dir,
+        dataset_config=dataset_config,
+        training_config=training_config,
+        dataset_kind="synthetic",
+    )
+
+    metrics = evaluate_from_csv(
+        model_dir=output_dir,
+        dataset_path=dataset_path,
+        dataset_config=dataset_config,
+        dataset_kind="synthetic",
+        min_accuracy=0.88,
+    )
+
+    gate = metrics["quality_gate"]
+    assert gate["min_accuracy"] == 0.88
+    assert gate["observed_accuracy"] >= 0.88
+    assert gate["passed"] is True
+
+
+def test_quality_gate_fails_when_accuracy_is_below_target(
+    tmp_path,
+    synthetic_df,
+    dataset_config,
+    training_config,
+):
+    dataset_path = _write_dataset(tmp_path, synthetic_df)
+    output_dir = tmp_path / "artifacts"
+    train_from_csv(
+        dataset_path=dataset_path,
+        output_dir=output_dir,
+        dataset_config=dataset_config,
+        training_config=training_config,
+        dataset_kind="synthetic",
+    )
+
+    # Break the text/label relationship so accuracy falls to around chance.
+    broken = synthetic_df.copy()
+    labels = broken[dataset_config.label_column].to_numpy()
+    broken[dataset_config.label_column] = np.random.default_rng(11).permutation(
+        labels
+    )
+    broken_path = _write_dataset(tmp_path, broken, "broken_labels.csv")
+
+    metrics = evaluate_from_csv(
+        model_dir=output_dir,
+        dataset_path=broken_path,
+        dataset_config=dataset_config,
+        dataset_kind="synthetic",
+        min_accuracy=0.88,
+    )
+
+    gate = metrics["quality_gate"]
+    assert gate["observed_accuracy"] < 0.88
+    assert gate["passed"] is False
+
+
+def test_invalid_min_accuracy_is_rejected(
+    tmp_path,
+    synthetic_df,
+    dataset_config,
+    training_config,
+):
+    dataset_path = _write_dataset(tmp_path, synthetic_df)
+    output_dir = tmp_path / "artifacts"
+    train_from_csv(
+        dataset_path=dataset_path,
+        output_dir=output_dir,
+        dataset_config=dataset_config,
+        training_config=training_config,
+        dataset_kind="synthetic",
+    )
+
+    with pytest.raises(ValueError, match="min_accuracy"):
+        evaluate_from_csv(
+            model_dir=output_dir,
+            dataset_path=dataset_path,
+            dataset_config=dataset_config,
+            min_accuracy=1.5,
+        )
 
 
 def test_unknown_dataset_kind_is_rejected(tmp_path, synthetic_df):

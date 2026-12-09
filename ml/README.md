@@ -109,6 +109,13 @@ python -m ml.pipelines.evaluate `
   --dataset-kind real
 ```
 
+The evaluation CLI enforces a Naive Bayes accuracy gate of **0.88** by default
+and exits with code 1 if the supplied dataset scores below it. Adjust it with
+`--min-accuracy` or disable it with `--min-accuracy 0`. Passing the gate only
+shows that the model met the target *on that dataset*; it is not proof of
+real-world accuracy. There is no gate for the structured models because they
+are regressors (R²/MAE), not classifiers.
+
 Predict for one claim:
 
 ```powershell
@@ -177,7 +184,14 @@ must not be quoted as such.
 | XGBoost (60 trees, depth 3) | fraud MAE / RMSE / R² | 0.0389 / 0.0517 / 0.912 |
 
 The synthetic text templates are highly separable, so the Naive Bayes scores
-are inflated by construction.
+are inflated by construction. A sanity check replacing the label-revealing
+words with neutral text drops accuracy to ~0.58, and shuffling the structured
+training targets pushes R² below zero. Treat the numbers as pipeline
+verification only.
+
+The evaluation CLI's default 0.88 accuracy gate is an acceptance guardrail for
+real held-out data; it does not turn synthetic results into real-world
+evidence.
 
 ## Dataset availability
 
