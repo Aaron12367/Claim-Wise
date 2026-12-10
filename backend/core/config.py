@@ -63,6 +63,15 @@ class Settings(BaseSettings):
         default_factory=lambda: [".pdf", ".jpg", ".jpeg", ".png"]
     )
 
+    # Phase 4 workflow integration. The API attempts to load the Phase 2 model
+    # artifacts and Phase 3 RAG index at startup. If they are absent, the intake
+    # endpoint still works and the assessment endpoint returns 503.
+    workflow_enabled: bool = True
+    ml_model_dir: str = "ml/artifacts"
+    rag_index_dir: str = "rag/index"
+    workflow_policy_path: str | None = None
+    human_review_store_path: str = "orchestration/data/human_reviews.jsonl"
+
     @field_validator("api_v1_prefix")
     @classmethod
     def _validate_api_prefix(cls, value: str) -> str:

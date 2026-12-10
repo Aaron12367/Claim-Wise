@@ -5,6 +5,10 @@ pydantic>=2.7.0,<3.0.0
 pydantic-settings>=2.2.0,<3.0.0
 python-multipart>=0.0.9,<1.0.0
 
+# Phase 4 orchestration. The ML and RAG runtime dependencies are declared in
+# ml/requirements.txt and rag/requirements.txt.
+langgraph>=0.2,<2.0
+
 # Test dependencies
 pytest>=8.2.0,<9.0.0
 # Current Starlette TestClient uses httpx2; httpx is kept for compatibility

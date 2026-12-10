@@ -1,0 +1,175 @@
+"""Service wrapper around the compiled LangGraph workflow."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from datetime import datetime, timezone
+from threading import Lock
+from typing import Any
+
+from orchestration.contracts import ALLOWED_VERDICTS, ClaimDecision, VERDICT_ESCALATE
+from orchestration.policy import WorkflowPolicy
+from orchestration.review import (
+    ALLOWED_REVIEWER_ACTIONS,
+    HumanReviewRecord,
+    HumanReviewStore,
+    InMemoryHumanReviewStore,
+    InvalidReviewError,
+    REVIEWER_CONFIRM,
+    REVIEWER_OVERRIDE,
+    UnknownDecisionError,
+)
+from orchestration.state import ClaimWorkflowState, VALIDATION_ERROR
+
+_MAX_REVIEW_NOTES = 5000
+
+
+class ClaimWorkflowService:
+    """Run the workflow and record decisions and human reviews.
+
+    Decisions are kept in a process-local store so a reviewer can refer to the
+    original AI verdict. Durable decision history is a documented limitation;
+    review feedback can be persisted with ``JsonlHumanReviewStore``.
+    """
+
+    def __init__(
+        self,
+        graph: Any,
+        policy: WorkflowPolicy,
+        review_store: HumanReviewStore | None = None,
+    ) -> None:
+        self._graph = graph
+        self.policy = policy
+        self._review_store: HumanReviewStore = (
+            review_store if review_store is not None else InMemoryHumanReviewStore()
+        )
+        self._decisions: dict[str, ClaimDecision] = {}
+        self._lock = Lock()
+
+    @property
+    def review_store(self) -> HumanReviewStore:
+        return self._review_store
+
+    def assess(
+        self,
+        claim_id: str,
+        claim_input: Mapping[str, Any],
+    ) -> ClaimDecision:
+        """Run the LangGraph workflow for one claim."""
+        if not isinstance(claim_id, str) or not claim_id.strip():
+            raise ValueError("claim_id must be a non-empty string")
+        if not isinstance(claim_input, Mapping):
+            raise ValueError("claim_input must be a mapping")
+
+        initial_state: ClaimWorkflowState = {
+            "claim_id": claim_id.strip(),
+            "claim_input": dict(claim_input),
+            "validation_status": "",
+            "naive_bayes_result": None,
+            "structured_model_result": None,
+            "routing_reason": None,
+            "rag_required": None,
+            "rag_result": None,
+            "final_verdict": None,
+            "final_reasoning": None,
+            "processing_error": None,
+        }
+
+        try:
+            state = self._graph.invoke(initial_state)
+        except Exception as exc:  # noqa: BLE001 - keep the API contract intact
+            state = dict(initial_state)
+            state.update(
+                {
+                    "validation_status": VALIDATION_ERROR,
+                    "final_verdict": VERDICT_ESCALATE,
+                    "final_reasoning": (
+                        "ESCALATE_FOR_APPEAL: the workflow failed before producing "
+                        f"a decision ({type(exc).__name__}: {exc}). The claim is "
+                        "escalated for human review; no approve or reject decision "
+                        "is asserted."
+                    ),
+                    "processing_error": {
+                        "stage": "workflow",
+                        "code": "WORKFLOW_EXECUTION_FAILED",
+                        "message": f"{type(exc).__name__}: {exc}"[:1000],
+                    },
+                }
+            )
+
+        decision = ClaimDecision.from_state(state)
+        with self._lock:
+            self._decisions[decision.claim_id] = decision
+        return decision
+
+    def latest_decision(self, claim_id: str) -> ClaimDecision | None:
+        with self._lock:
+            return self._decisions.get(claim_id)
+
+    def record_review(
+        self,
+        claim_id: str,
+        reviewer_action: str,
+        reviewer_verdict: str,
+        review_notes: str | None = None,
+    ) -> HumanReviewRecord:
+        """Record a reviewer confirmation or override for a prior AI decision."""
+        decision = self.latest_decision(claim_id)
+        if decision is None:
+            raise UnknownDecisionError(
+                f"No AI decision is available for claim '{claim_id}'. Run the "
+                "assessment before recording a review."
+            )
+
+        action = str(reviewer_action or "").strip().upper()
+        verdict = str(reviewer_verdict or "").strip().upper()
+        if action not in ALLOWED_REVIEWER_ACTIONS:
+            raise InvalidReviewError(
+                "reviewer_action must be CONFIRM or OVERRIDE"
+            )
+        if verdict not in ALLOWED_VERDICTS:
+            raise InvalidReviewError(
+                "reviewer_verdict must be APPROVE, REJECT, or ESCALATE_FOR_APPEAL"
+            )
+
+        notes = review_notes.strip() if isinstance(review_notes, str) else None
+        if notes == "":
+            notes = None
+        if notes is not None and len(notes) > _MAX_REVIEW_NOTES:
+            raise InvalidReviewError(
+                f"review_notes must be at most {_MAX_REVIEW_NOTES} characters"
+            )
+
+        if action == REVIEWER_CONFIRM and verdict != decision.verdict:
+            raise InvalidReviewError(
+                "CONFIRM requires reviewer_verdict to match the original AI verdict"
+            )
+        if action == REVIEWER_OVERRIDE and verdict == decision.verdict:
+            raise InvalidReviewError(
+                "OVERRIDE requires a reviewer_verdict different from the original "
+                "AI verdict"
+            )
+
+        record = HumanReviewRecord(
+            claim_id=decision.claim_id,
+            system_verdict=decision.verdict,
+            reviewer_action=action,
+            reviewer_verdict=verdict,
+            overturned=action == REVIEWER_OVERRIDE,
+            recorded_at=datetime.now(timezone.utc).isoformat(),
+            review_notes=notes,
+            reward_signal=None,
+            system_reasoning=decision.reasoning,
+            system_assessment=dict(decision.assessment),
+        )
+        self._review_store.add(record)
+        return record
+
+    def reviews_for(self, claim_id: str) -> list[HumanReviewRecord]:
+        return self._review_store.for_claim(claim_id)
+
+    def feedback_summary(self) -> dict[str, Any]:
+        return self._review_store.summary()
+
+
+__all__ = ["ClaimWorkflowService"]

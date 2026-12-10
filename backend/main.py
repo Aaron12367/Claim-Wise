@@ -1,8 +1,8 @@
 """AI Claim Fighter FastAPI application.
 
-Phase 1 provides claim intake, validation, structured responses, and the
-supporting-document upload boundary. It intentionally does not implement or
-call ML models, RAG retrieval, or LangGraph orchestration.
+Claim intake remains the Phase 1 validation and storage boundary. Phase 4 adds
+additive assessment and human-review endpoints that run the LangGraph workflow
+over the existing ML and RAG components.
 """
 
 from __future__ import annotations
@@ -18,22 +18,26 @@ from backend.core.config import Settings, get_settings
 from backend.core.error_handlers import register_exception_handlers
 from backend.repositories.claim_repository import InMemoryClaimRepository
 from backend.services.claim_service import ClaimService
+from orchestration.api import router as workflow_router
+from orchestration.wiring import build_default_workflow
 
 logger = logging.getLogger(__name__)
 
 _DESCRIPTION = """
-AI-assisted insurance claim intake API.
+AI-assisted insurance claim intake and assessment API.
 
-**Phase 1 scope:** claim submission, field validation, supporting-document
-validation, CORS, structured responses, and centralised error handling.
+**Intake:** claim submission, field validation, supporting-document validation,
+CORS, structured responses, and centralised error handling. Intake deliberately
+returns `null` assessment fields; it never fabricates a prediction or verdict.
 
-This phase does **not** run Naive Bayes, Decision Tree/XGBoost, RAG, or the
-LangGraph decision workflow, and it does not produce predictions, risk/fraud
-scores, compliance findings, or claim verdicts. Assessment fields in responses
-are `null` to mean "not calculated".
+**Assessment:** `POST /api/v1/claims/{claim_id}/assessment` runs the LangGraph
+workflow over Naive Bayes, the structured risk/fraud models, conditional IRDAI
+RAG retrieval, and the decision agent. If model artifacts or the RAG index are
+unavailable, this endpoint returns 503 rather than inventing scores.
 
-The service layer is structured so those stages can be integrated in a later
-phase without changing the public intake contract.
+**Human review:** reviewer confirmations and overrides are recorded for future
+routing-policy improvement. No RL algorithm or automatic retraining is
+implemented.
 """
 
 _OPENAPI_TAGS = [
@@ -44,15 +48,29 @@ _OPENAPI_TAGS = [
     {
         "name": "claims",
         "description": (
-            "Claim intake and supporting-document validation. Assessment is "
-            "not performed in Phase 1."
+            "Claim intake and supporting-document validation. Intake does not "
+            "run the assessment workflow."
+        ),
+    },
+    {
+        "name": "claims-assessment",
+        "description": (
+            "LangGraph assessment and human-review feedback endpoints."
         ),
     },
 ]
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """Application factory, also used by the test suite."""
+def create_app(
+    settings: Settings | None = None,
+    workflow_service=None,
+) -> FastAPI:
+    """Application factory, also used by the test suite.
+
+    ``workflow_service`` is injectable for tests. When omitted, the factory
+    attempts to load the existing ML artifacts and RAG index. A missing artifact
+    disables only the assessment endpoint; intake remains available.
+    """
     settings = settings or get_settings()
 
     app = FastAPI(
@@ -74,6 +92,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings=settings,
     )
 
+    if workflow_service is None and settings.workflow_enabled:
+        try:
+            workflow_service = build_default_workflow(
+                ml_model_dir=settings.ml_model_dir,
+                rag_index_dir=settings.rag_index_dir,
+                policy_path=settings.workflow_policy_path,
+                review_store_path=settings.human_review_store_path,
+            )
+        except (ImportError, FileNotFoundError, ValueError, RuntimeError, OSError) as exc:
+            logger.warning(
+                "Claim assessment workflow is unavailable: %s",
+                exc,
+            )
+            workflow_service = None
+    app.state.workflow_service = workflow_service
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -86,6 +120,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
+    app.include_router(workflow_router, prefix=settings.api_v1_prefix)
 
     logger.debug(
         "Created %s v%s in %s mode",
