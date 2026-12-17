@@ -13,6 +13,55 @@ from typing import Any
 from orchestration.policy import FinalDecision, RoutingDecision
 from orchestration.routing_feedback import RetrievalBandit
 
+def _infer_reason_from_text(text: str) -> str | None:
+    """Infer a rejection reason from letter/document wording (best effort).
+
+    Used only when the typed reason is missing or OTHER. Inference never
+    bypasses the date/fact/evidence checks in ``decide``.
+    """
+    lowered = " ".join(text.lower().split())
+    if not lowered:
+        return None
+    if any(
+        phrase in lowered
+        for phrase in ("non-disclosure", "non disclosure", "nondisclosure", "misrepresentation")
+    ):
+        return "NON_DISCLOSURE"
+    if any(
+        phrase in lowered
+        for phrase in (
+            "non-network", "non network", "out-of-network", "out of network",
+            "other than network", "not a network hospital",
+        )
+    ):
+        return "NON_NETWORK"
+    if any(
+        phrase in lowered
+        for phrase in (
+            "documents not submitted", "documents not received", "missing documents",
+            "documents are missing", "failure to submit documents",
+            "did not submit the documents", "documents not enclosed",
+        )
+    ):
+        return "MISSING_DOCUMENTS"
+    if any(word in lowered for word in ("repudiated", "repudiation", "disallowed", "rejected")):
+        import re
+
+        if not re.search(r"(clause|section|condition)\s*no\.?\s*\d", lowered):
+            return "NO_POLICY_REFERENCE"
+    return None
+
+
+def _effective_reason(context: Mapping[str, Any]) -> str:
+    reason = str(context.get("rejection_reason") or "")
+    if reason and reason != "OTHER":
+        return reason
+    text = " ".join(
+        str(context.get(field) or "") for field in ("document_text", "claim_text")
+    )
+    return _infer_reason_from_text(text) or reason or "OTHER"
+
+
 QUERIES = {
     "NON_DISCLOSURE": "Policy claim cannot be contested non disclosure misrepresentation established fraud moratorium 60 months continuous coverage",
     "MISSING_DOCUMENTS": "Settlement of Claims insurers TPAs collect required documents Hospitals policyholder shall not required submit documents",
@@ -32,7 +81,7 @@ class HealthEvidencePolicy:
         return RoutingDecision(valid, "Review the rejection against the health-insurance circular." if valid else "Invalid claim input.")
 
     def retrieval_request(self, context: Mapping[str, Any]) -> tuple[str, str, str]:
-        reason = str(context.get("rejection_reason") or "OTHER")
+        reason = _effective_reason(context)
         strategy = self.feedback.choose(reason)
         focused = QUERIES.get(reason, str(context.get("claim_text") or "").strip())
         # A generic health query is not evidence that a vague claim is supported.
@@ -48,7 +97,7 @@ class HealthEvidencePolicy:
         if state.get("validation_status") != "valid":
             return insufficient("The claim details could not be validated. Check the amount, diagnosis and policy ID.")
         context = state.get("claim_input") or {}
-        reason = context.get("rejection_reason")
+        reason = _effective_reason(context)
         if reason not in QUERIES:
             return insufficient("Provide the insurer's rejection reason and the relevant policy wording. This case is outside the currently supported regulatory checks.")
         try:

@@ -311,7 +311,7 @@ export function SubmitClaimPage() {
           <Card className="form-card">
             <CardHeader
               title="Supporting documents"
-              description={`PDF, JPEG, or PNG. Up to ${UPLOAD_LIMITS.maxDocuments} files, 10 MB each.`}
+              description={`PDF, JPEG, or PNG. Up to ${UPLOAD_LIMITS.maxDocuments} files, 10 MB each. Text in PDFs is read to support the assessment.`}
             />
             {documentError ? (
               <Alert tone="error" title="Document problem">

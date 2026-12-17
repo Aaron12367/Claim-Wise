@@ -254,8 +254,9 @@ the internal-error envelope.
 - Claim records are stored **in memory** and are lost on restart. No database
   is configured.
 - Uploaded document bytes are validated but **not persisted**; only metadata
-  (filename, content type, size) is retained. Durable file storage is required
-  before ML/RAG processing can consume documents.
+  (filename, content type, size) is retained, plus bounded text extracted from
+  PDFs (no OCR for images) so the assessment workflow can use what uploaded
+  documents say. Durable file storage is still required for downloads.
 - No ML models, RAG retrieval, LangGraph workflow, or final verdict is
   implemented. `verdict`, `reasoning`, and all assessment fields remain `null`.
 - No authentication, authorisation, rate limiting, audit trail, or request-level

@@ -49,11 +49,19 @@ def get_claim_repository(request: Request):
 
 
 def _claim_input_from_record(record, payload: ClaimAssessmentRequest) -> dict:
+    data = payload.model_dump(mode="json")
+    # Text extracted from uploaded PDFs becomes the document context for
+    # assessment; typed claim_text takes precedence when supplied.
+    document_text = str(getattr(record, "extracted_document_text", "") or "")
+    if document_text:
+        data["document_text"] = document_text
+        if not data.get("claim_text"):
+            data["claim_text"] = document_text
     return {
         "claim_amount": float(record.claim_amount),
         "diagnosis_code": record.diagnosis_code,
         "policy_id": record.policy_id,
-        **payload.model_dump(mode="json"),
+        **data,
     }
 
 

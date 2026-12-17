@@ -42,6 +42,16 @@ class _HealthRAG:
     def assess(self, payload):
         request = ComplianceRequest.from_mapping(payload)
         reason = str(request.claim_context.get("rejection_reason") or "OTHER")
+        query = (request.compliance_query or "").lower()
+        if reason == "OTHER":
+            if "moratorium" in query:
+                reason = "NON_DISCLOSURE"
+            elif "collect required documents" in query:
+                reason = "MISSING_DOCUMENTS"
+            elif "specific terms" in query:
+                reason = "NO_POLICY_REFERENCE"
+            elif "reimbursement" in query:
+                reason = "NON_NETWORK"
         text = _TEXTS.get(reason, "Generic health insurance regulatory passage.")
         chunk = RetrievedChunk(
             text=text,
@@ -142,6 +152,31 @@ def test_unsupported_reason_and_old_date_abstain():
     old = service.assess("health-old-date", _claim(rejection_date="2024-06-01"))
     assert old.verdict == "INSUFFICIENT_INFO"
     assert "1 October 2024" in old.reasoning
+
+
+def test_document_text_infers_reason_when_typed_reason_is_other():
+    service = _service()
+
+    inferred = service.assess(
+        "health-inferred-nondisclosure",
+        _claim(
+            rejection_reason="OTHER",
+            document_text="Your claim is rejected for non-disclosure of material facts.",
+            continuous_coverage_months=72,
+            established_fraud=False,
+        ),
+    )
+    assert inferred.verdict == "ESCALATE_FOR_APPEAL"
+    assert "60-month moratorium" in inferred.reasoning
+
+    missing_docs = service.assess(
+        "health-inferred-missing-docs",
+        _claim(
+            rejection_reason="OTHER",
+            document_text="Supporting documents not received. Claim rejected.",
+        ),
+    )
+    assert missing_docs.verdict == "ESCALATE_FOR_APPEAL"
 
 
 def test_reviewer_reward_updates_only_retrieval_strategy_once_per_claim():

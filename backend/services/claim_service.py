@@ -9,6 +9,7 @@ without changing the HTTP layer.
 
 from __future__ import annotations
 
+import io
 import logging
 from datetime import datetime, timezone
 from pathlib import PurePosixPath
@@ -63,6 +64,41 @@ def _normalise_content_type(value: str | None) -> str | None:
     return _CONTENT_TYPE_ALIASES.get(cleaned, cleaned)
 
 
+def _extract_document_text(
+    documents: Sequence[UploadedDocument], *, max_chars: int = 60000
+) -> str:
+    """Extract bounded text from uploaded PDFs for the assessment workflow.
+
+    Image uploads are validation-only (no OCR dependency). PDF extraction is
+    best-effort: unreadable files yield no text instead of failing intake.
+    """
+    parts: list[str] = []
+    total = 0
+    for document in documents:
+        content_type = _normalise_content_type(document.content_type)
+        filename = (document.filename or "").lower()
+        if content_type != "application/pdf" and not filename.endswith(".pdf"):
+            continue
+        try:
+            import pdfplumber
+        except ImportError:
+            logger.debug("pdfplumber unavailable; document text extraction skipped")
+            return ""
+        try:
+            with pdfplumber.open(io.BytesIO(document.content)) as pdf:
+                text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+        except Exception:  # noqa: BLE001 - extraction must never break intake
+            logger.warning("Could not extract text from uploaded PDF %s", filename)
+            continue
+        cleaned = text.strip()
+        if cleaned:
+            parts.append(cleaned)
+            total += len(cleaned)
+            if total >= max_chars:
+                break
+    return "\n\n".join(parts)[:max_chars]
+
+
 def _safe_filename(value: str | None) -> str:
     """Return a basename only, preventing path traversal in stored metadata."""
     if not value:
@@ -96,6 +132,7 @@ class ClaimService:
         apply regardless of which transport calls the service.
         """
         validated_documents = self._validate_documents(documents)
+        extracted_text = _extract_document_text(documents)
 
         record = ClaimRecord(
             claim_id=f"claim-{uuid4().hex}",
@@ -105,6 +142,7 @@ class ClaimService:
             supporting_documents=validated_documents,
             submitted_at=datetime.now(timezone.utc),
             processing_status=ProcessingStatus.RECEIVED,
+            extracted_document_text=extracted_text,
         )
         self._repository.add(record)
 

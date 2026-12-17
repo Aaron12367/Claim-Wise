@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -256,3 +258,43 @@ def test_unexpected_exception_returns_internal_error_envelope(app, monkeypatch):
 
     payload = _assert_error(response, 500, "INTERNAL_ERROR")
     assert payload["error"]["message"] == "An unexpected internal error occurred."
+
+
+def test_extract_document_text_reads_uploaded_pdf():
+    from backend.domain.claim import UploadedDocument
+    from backend.services.claim_service import _extract_document_text
+
+    pdf_path = Path(__file__).resolve().parents[2] / "rag" / "data" / "irdaihealth.pdf"
+    if not pdf_path.exists():
+        pytest.skip("IRDAI reference PDF not present in this checkout")
+
+    text = _extract_document_text(
+        [
+            UploadedDocument(
+                filename="rejection_letter.pdf",
+                content_type="application/pdf",
+                content=pdf_path.read_bytes(),
+            )
+        ]
+    )
+
+    assert "health insurance" in text.lower()
+    assert len(text) <= 60000
+
+
+def test_extract_document_text_ignores_images_and_unreadable_pdfs():
+    from backend.domain.claim import UploadedDocument
+    from backend.services.claim_service import _extract_document_text
+
+    assert (
+        _extract_document_text(
+            [UploadedDocument(filename="scan.png", content_type="image/png", content=PNG_BYTES)]
+        )
+        == ""
+    )
+    assert (
+        _extract_document_text(
+            [UploadedDocument(filename="empty.pdf", content_type="application/pdf", content=PDF_BYTES)]
+        )
+        == ""
+    )
