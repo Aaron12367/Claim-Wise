@@ -84,7 +84,7 @@ or mislabelled.
 
 - Python: `pytest backend/tests ml/tests rag/tests orchestration/tests -q`
   — **142 passed**.
-- Frontend: `npm test` — **41 passed**; `npm run build` — succeeds.
+- Frontend: `npm test` — **46 passed**; `npm run build` — succeeds.
   The “What to do next” panel was also verified live in the browser on the
   previously submitted claim (`claim-a49fecd9…`).
 - ML demo training on `ml/data/indian_health_synthetic_demo.csv`

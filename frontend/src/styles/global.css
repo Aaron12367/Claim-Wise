@@ -490,6 +490,42 @@ code {
 .review-layout__main .field { margin-bottom:0; }
 .review-layout__main .form-actions, .review-layout__main .button-row { margin-top:4px; }
 
+/* Review queue */
+.queue-card { overflow:hidden; }
+.queue-card .card__inner-header { padding:18px 20px 0; }
+.queue-count { display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-secondary); }
+.filter-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:16px 20px 4px; padding:10px 12px; border:1px solid var(--border-hairline); border-radius:3px; background:var(--bg-surface); }
+.filter-bar__label { font-family:var(--font-mono); font-size:0.68rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-muted); padding-left:4px; }
+.filter-bar__options { display:flex; flex-wrap:wrap; gap:6px; }
+.filter-bar__button { display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border:1px solid transparent; border-radius:999px; background:transparent; color:var(--ink-secondary); font:inherit; font-size:0.82rem; font-weight:600; cursor:pointer; }
+.filter-bar__button:hover { border-color:var(--border-hairline); background:var(--bg-card); color:var(--ink-primary); }
+.filter-bar__button.is-active { background:var(--ink-primary); border-color:var(--ink-primary); color:var(--bg-paper); }
+.filter-bar__button.is-active:hover { color:var(--bg-paper); }
+.filter-bar__count { min-width:20px; text-align:center; padding:1px 6px; border:1px solid var(--border-hairline); border-radius:999px; background:var(--bg-card); color:var(--ink-secondary); font-family:var(--font-mono); font-size:0.68rem; font-weight:500; }
+.filter-bar__button.is-active .filter-bar__count { background:transparent; border-color:transparent; color:inherit; opacity:0.85; }
+.queue-list { list-style:none; margin:0; padding:14px 20px 20px; display:flex; flex-direction:column; gap:14px; }
+.queue-item { border:1px solid var(--border-hairline); border-left:3px solid var(--accent-brass); border-radius:var(--radius); background:var(--bg-card); padding:16px 18px; display:flex; flex-direction:column; gap:12px; }
+.queue-item__top { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; }
+.queue-item__identity { display:flex; align-items:flex-start; gap:12px; min-width:0; }
+.queue-item__icon { width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border-hairline); border-radius:2px; background:var(--bg-surface); color:var(--ink-secondary); flex-shrink:0; }
+.queue-item__id { font-family:var(--font-mono); font-size:0.9rem; color:var(--ink-primary); text-decoration:none; }
+.queue-item__id:hover { color:var(--accent-brass-dark); text-decoration:underline; text-underline-offset:3px; }
+[data-theme="dark"] .queue-item__id:hover { color:var(--accent); }
+.queue-item__meta { color:var(--ink-secondary); font-size:0.84rem; margin-top:3px; }
+.queue-item__badges { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.queue-item__date { font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-muted); }
+.queue-item__summary { border-top:1px solid var(--border-hairline); padding-top:12px; }
+.queue-item__summary-title { font-family:var(--font-mono); font-size:0.66rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-muted); margin-bottom:8px; }
+.queue-item__points { margin:0; padding-left:1.15rem; display:flex; flex-direction:column; gap:6px; color:var(--ink-secondary); font-size:0.92rem; line-height:1.6; }
+.queue-item__points li::marker { color:var(--accent-brass); }
+.queue-item__citations { margin-top:10px; font-family:var(--font-mono); font-size:0.72rem; color:var(--ink-muted); }
+.queue-item__actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+@media (max-width: 720px) {
+  .queue-card .card__inner-header { padding:16px 14px 0; }
+  .filter-bar { margin:12px 12px 2px; }
+  .queue-list { padding:12px; }
+}
+
 .history-card { overflow:hidden; }
 .table-scroll { overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; }
 .table-scroll .claim-table { min-width: 760px; }

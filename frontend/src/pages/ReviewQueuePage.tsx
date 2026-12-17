@@ -8,7 +8,7 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { PageHeader } from "../components/ui/PageHeader";
 import { StatCard } from "../components/ui/StatCard";
 import { useClaimHistory } from "../context/ClaimHistoryContext";
-import { formatAmount, formatDateTime, userFacingReasoning } from "../lib/format";
+import { formatAmount, formatDateTime, reasoningPoints } from "../lib/format";
 import type { Verdict } from "../lib/types";
 import {
   AlertTriangleIcon,
@@ -147,32 +147,35 @@ export function ReviewQueuePage() {
           />
         </div>
 
-        <div className="segmented" role="tablist" aria-label="Review queue filter">
-          {FILTERS.map((option) => {
-            const count =
-              option.value === "ALL"
-                ? decisions.length
-                : option.value === "ESCALATE_FOR_APPEAL"
-                  ? counts.escalated
-                  : option.value === "APPROVE"
-                    ? counts.approved
-                    : option.value === "INSUFFICIENT_INFO"
-                      ? counts.insufficient
-                      : counts.rejected;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="tab"
-                aria-selected={filter === option.value}
-                className={`segmented__item ${filter === option.value ? "is-active" : ""}`}
-                onClick={() => setFilter(option.value)}
-              >
-                {option.label}
-                <span className="segmented__count">{count}</span>
-              </button>
-            );
-          })}
+        <div className="filter-bar" role="group" aria-label="Review queue filter">
+          <span className="filter-bar__label">Filter</span>
+          <div className="filter-bar__options">
+            {FILTERS.map((option) => {
+              const count =
+                option.value === "ALL"
+                  ? decisions.length
+                  : option.value === "ESCALATE_FOR_APPEAL"
+                    ? counts.escalated
+                    : option.value === "APPROVE"
+                      ? counts.approved
+                      : option.value === "INSUFFICIENT_INFO"
+                        ? counts.insufficient
+                        : counts.rejected;
+              const active = filter === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={active}
+                  className={`filter-bar__button ${active ? "is-active" : ""}`}
+                  onClick={() => setFilter(option.value)}
+                >
+                  <span>{option.label}</span>
+                  <span className="filter-bar__count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {filtered.length === 0 ? (
@@ -197,6 +200,16 @@ export function ReviewQueuePage() {
           <ul className="queue-list">
             {filtered.map((claim) => {
               const verdict = claim.decision?.verdict as Verdict;
+              const points = claim.decision
+                ? reasoningPoints(claim.decision.reasoning, claim.decision.verdict)
+                : [];
+              const citationPages = [
+                ...new Set(
+                  (claim.decision?.assessment.compliance?.retrieved_chunks ?? [])
+                    .map((chunk) => chunk.page_number)
+                    .filter((page): page is number => typeof page === "number"),
+                ),
+              ].slice(0, 3);
               return (
                 <li key={claim.claimId} className="queue-item">
                   <div className="queue-item__top">
@@ -224,11 +237,20 @@ export function ReviewQueuePage() {
                     </div>
                   </div>
 
-                  <p className="queue-item__reasoning">
-                    {claim.decision
-                      ? userFacingReasoning(claim.decision.reasoning, claim.decision.verdict)
-                      : null}
-                  </p>
+                  <div className="queue-item__summary">
+                    <p className="queue-item__summary-title">Basis</p>
+                    <ul className="queue-item__points">
+                      {points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                    {citationPages.length > 0 ? (
+                      <p className="queue-item__citations">
+                        IRDAI citations:{" "}
+                        {citationPages.map((page) => `page ${page}`).join(", ")}
+                      </p>
+                    ) : null}
+                  </div>
 
                   <div className="queue-item__actions">
                     <Link

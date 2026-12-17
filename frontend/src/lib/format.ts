@@ -68,6 +68,39 @@ export function userFacingReasoning(
   }
 }
 
+/**
+ * Split cleaned reasoning into short structured points for list displays.
+ * Drops technical sentences, source-list fragments, and bare fragments left
+ * over from legacy templates; citations are shown separately by callers.
+ */
+export function reasoningPoints(
+  reasoning: string,
+  verdict?: Verdict | null,
+): string[] {
+  const withoutPrefix = reasoning
+    .trim()
+    .replace(/^(APPROVE|REJECT|ESCALATE_FOR_APPEAL|INSUFFICIENT_INFO)\s*:\s*/i, "")
+    .replace(/\bp\.\s*/gi, "page ");
+
+  const points = withoutPrefix
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/)
+    .map((sentence) => sentence.trim().replace(/\.+$/, ""))
+    .filter((sentence) => {
+      if (sentence.length < 25) return false;
+      if (TECHNICAL_REASONING.test(sentence)) return false;
+      if (/^source\s*:/i.test(sentence)) return false;
+      if (/sources\s*:/i.test(sentence)) return false;
+      if (/^\d+\s*,/.test(sentence)) return false;
+      if ((sentence.match(/Master Circular on Health Insurance Business/g) ?? []).length > 1) {
+        return false;
+      }
+      return true;
+    })
+    .slice(0, 4);
+
+  return points.length > 0 ? points : [userFacingReasoning(reasoning, verdict)];
+}
+
 export function formatScore(value: number | null | undefined): string {
   if (value === null || value === undefined) {
     return "Not calculated";
