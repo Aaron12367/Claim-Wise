@@ -130,9 +130,6 @@ export function ResultsPage() {
                 Review decision
               </Link>
             ) : null}
-            <Link className="button button--secondary" to="/history">
-              Claim history
-            </Link>
           </div>
         }
       />
