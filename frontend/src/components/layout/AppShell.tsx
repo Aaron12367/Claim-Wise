@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { useTheme } from "../../context/ThemeContext";
@@ -59,12 +59,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="shell__bar">
         <div className="shell__bar-inner">
-          <a className="shell__brand" href="/" aria-label="AI Insurance Claim Fighter">
+          <a className="shell__brand" href="/" aria-label="ClaimWise">
             <span className="shell__mark" aria-hidden="true">
               <ShieldIcon />
             </span>
             <div className="shell__brand-text">
-              <strong className="shell__brand-title">AI Insurance Claim Fighter</strong>
+              <strong className="shell__brand-title" aria-label="ClaimWise">
+                <span className="brand-cw">C</span><span className="brand-rest">laim</span><span className="brand-cw">W</span><span className="brand-rest">ise</span>
+              </strong>
               <span className="shell__brand-sub">IRDAI claim compliance docket</span>
             </div>
           </a>
@@ -79,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               title={theme === "light" ? "Switch to night mode" : "Switch to day mode"}
             >
               <span aria-hidden="true" style={{ fontSize: "1.1rem", lineHeight: 1 }}>
-                {theme === "light" ? "🌙" : "☀️"}
+                {theme === "light" ? "☾" : "☀"}
               </span>
             </button>
 

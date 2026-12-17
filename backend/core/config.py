@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     )
 
     # Application metadata
-    app_name: str = "AI Claim Fighter API"
+    app_name: str = "ClaimWise API"
     app_version: str = "0.1.0"
     environment: Literal["development", "test", "production"] = "development"
     debug: bool = False

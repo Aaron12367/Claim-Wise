@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 const KEY = "acf_intro_seen";
 
@@ -34,14 +34,19 @@ export function IntroScreen() {
         <div className="intro-assembly">
           <div className="intro-line intro-line--left" />
           <div className="intro-3d-emblem">
-            <div className="emblem-plate front">§</div>
-            <div className="emblem-plate back">§</div>
+            <div className="emblem-plate front">CW</div>
+            <div className="emblem-plate back">CW</div>
             <div className="emblem-plate ring" />
           </div>
           <div className="intro-line intro-line--right" />
         </div>
-        <div className="intro-wordmark">
-          <span>AI Insurance Claim Fighter</span>
+        <div className="intro-wordmark" aria-label="ClaimWise">
+          <span className="intro-wordmark__inner">
+            <span className="intro-letter intro-letter--hero intro-letter--c">C</span>
+            <span className="intro-letter intro-letter--rest">laim</span>
+            <span className="intro-letter intro-letter--hero intro-letter--w">W</span>
+            <span className="intro-letter intro-letter--rest">ise</span>
+          </span>
         </div>
         <p className="intro-tagline">Insurance claim review, grounded in regulation.</p>
         <div className="intro-progress-bar">
