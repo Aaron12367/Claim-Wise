@@ -83,11 +83,24 @@ class HealthEvidencePolicy:
     def retrieval_request(self, context: Mapping[str, Any]) -> tuple[str, str, str]:
         reason = _effective_reason(context)
         strategy = self.feedback.choose(reason)
-        focused = QUERIES.get(reason, str(context.get("claim_text") or "").strip())
+        document_text = str(
+            context.get("document_text") or context.get("claim_text") or ""
+        ).strip()
+        focused = QUERIES.get(reason, document_text)
         # A generic health query is not evidence that a vague claim is supported.
-        query = focused or "unspecified rejection reason"
-        if strategy == "expanded" and context.get("claim_text"):
-            query += " " + str(context["claim_text"])[:1500]
+        # The uploaded document's own words are always part of the RAG query:
+        # focused rule terms (weighted x3) locate the governing clause, the
+        # excerpt anchors retrieval to this claim's letter. Expanded strategy
+        # adds more of the document text. For OTHER the document is the query.
+        if reason in QUERIES and focused:
+            query = (focused + " ") * 3
+            excerpt = document_text[:800]
+            if excerpt:
+                query += excerpt
+        else:
+            query = focused or "unspecified rejection reason"
+        if strategy == "expanded" and len(document_text) > 800:
+            query += " " + document_text[800:2300]
         return query, strategy, reason
 
     def decide(self, state: Mapping[str, Any]) -> FinalDecision:
