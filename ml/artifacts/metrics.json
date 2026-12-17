@@ -1,0 +1,138 @@
+{
+  "generated_at": "2026-12-17T11:40:57.772418+00:00",
+  "dataset": {
+    "path": "ml\\data\\insurance_ml_training.csv",
+    "kind": "real",
+    "rows": 1338,
+    "dropped_rows": 0,
+    "label_distribution": {
+      "high_cost_risk": 669,
+      "standard_cost_risk": 669
+    },
+    "columns": [
+      "age",
+      "sex",
+      "bmi",
+      "children",
+      "smoker",
+      "region",
+      "charges",
+      "claim_text",
+      "diagnosis_code",
+      "initial_label",
+      "risk_score"
+    ],
+    "domain": "health_insurance_cost",
+    "label_unit": "record",
+    "source_name": "Kaggle Medical Cost Personal Datasets (insurance.csv)",
+    "source_url": "https://www.kaggle.com/datasets/mirichoi0218/insurance",
+    "source_sha256": "388eff679557d08ac19f463d025de5e0b4adc482537c8456d19934d78621fd47",
+    "sha256": "9c1a97504684253111dbaa3e67d54ca58d062ec2e8bb82870da6b698964e1cda",
+    "synthetic_rows": 0,
+    "label_definition": "high_cost_risk when charges >= median(charges) of real dataset; else standard_cost_risk. Derived deterministically from real charges.",
+    "note": "Real health-insurance cost dataset. Risk score is normalized real charges (charges/max). No claim-level fraud label exists; fraud_score is null. Not an Indian claim-fraud model."
+  },
+  "split": {
+    "n_train": 1070,
+    "n_test": 268,
+    "stratified": true,
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "naive_bayes": {
+    "artifact": "naive_bayes.joblib",
+    "config": {
+      "alpha": 1.0,
+      "max_features": 5000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 1,
+      "text_columns": [
+        "claim_text",
+        "diagnosis_code"
+      ]
+    },
+    "metrics": {
+      "n_samples": 268,
+      "accuracy": 0.8917910447761194,
+      "precision_macro": 0.8955135773317591,
+      "recall_macro": 0.8917910447761195,
+      "f1_macro": 0.8915358314144163,
+      "precision_weighted": 0.8955135773317591,
+      "recall_weighted": 0.8917910447761194,
+      "f1_weighted": 0.8915358314144163,
+      "labels": [
+        "high_cost_risk",
+        "standard_cost_risk"
+      ],
+      "confusion_matrix": [
+        [
+          113,
+          21
+        ],
+        [
+          8,
+          126
+        ]
+      ],
+      "per_class": {
+        "high_cost_risk": {
+          "precision": 0.9338842975206612,
+          "recall": 0.8432835820895522,
+          "f1-score": 0.8862745098039215,
+          "support": 134.0
+        },
+        "standard_cost_risk": {
+          "precision": 0.8571428571428571,
+          "recall": 0.9402985074626866,
+          "f1-score": 0.896797153024911,
+          "support": 134.0
+        }
+      },
+      "log_loss": 0.3749852012270896
+    }
+  },
+  "structured": {
+    "artifact": "structured_model.joblib",
+    "model": "decision_tree",
+    "config": {
+      "numeric_features": [
+        "age",
+        "bmi",
+        "children",
+        "charges"
+      ],
+      "categorical_features": [
+        "sex",
+        "smoker",
+        "region"
+      ],
+      "decision_tree_max_depth": null,
+      "xgboost_n_estimators": 100,
+      "xgboost_max_depth": 3,
+      "xgboost_learning_rate": 0.1
+    },
+    "metrics": {
+      "risk": {
+        "n_samples": 268,
+        "mae": 0.0007992985074626861,
+        "rmse": 0.001803341136261064,
+        "r2": 0.9999163266121965,
+        "target_min": 0.017743,
+        "target_max": 0.760816,
+        "prediction_min": 0.017813,
+        "prediction_max": 0.763293
+      },
+      "fraud": null
+    }
+  },
+  "library_versions": {
+    "ml_package": "0.2.0",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.3.3",
+    "pandas": "2.3.3"
+  },
+  "notes": "Metrics describe only the supplied dataset. Synthetic results are not evidence of real-world performance. No verdict or routing thresholds are defined by the ML layer."
+}

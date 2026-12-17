@@ -51,7 +51,7 @@ class StructuredAssessment:
     """Structured risk/fraud output (CONTRACTS.md Section 6.2)."""
 
     risk_score: float
-    fraud_score: float
+    fraud_score: float | None
     model: str
 
     def to_contract_dict(self) -> dict[str, Any]:

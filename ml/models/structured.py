@@ -75,7 +75,7 @@ class StructuredScoreModel:
 
     @property
     def is_fitted(self) -> bool:
-        return self._risk_model is not None and self._fraud_model is not None
+        return self._risk_model is not None
 
     @property
     def feature_names(self) -> list[str]:
@@ -118,39 +118,44 @@ class StructuredScoreModel:
         self,
         frame: pd.DataFrame,
         risk_targets: Sequence[float],
-        fraud_targets: Sequence[float],
+        fraud_targets: Sequence[float] | None = None,
     ) -> "StructuredScoreModel":
         risk_values = np.asarray(risk_targets, dtype=float)
-        fraud_values = np.asarray(fraud_targets, dtype=float)
+        fraud_values = None if fraud_targets is None else np.asarray(fraud_targets, dtype=float)
 
-        if len(frame) != len(risk_values) or len(frame) != len(fraud_values):
-            raise ValueError(
-                "frame, risk_targets, and fraud_targets must have the same length"
-            )
+        if len(frame) != len(risk_values):
+            raise ValueError("frame and risk_targets must have the same length")
+        if fraud_values is not None and len(frame) != len(fraud_values):
+            raise ValueError("frame and fraud_targets must have the same length")
         if len(frame) == 0:
             raise ValueError("Cannot train structured models on an empty dataset")
         if not np.all(np.isfinite(risk_values)):
             raise ValueError("risk_targets must contain only finite values")
-        if not np.all(np.isfinite(fraud_values)):
+        if fraud_values is not None and not np.all(np.isfinite(fraud_values)):
             raise ValueError("fraud_targets must contain only finite values")
 
         features = self._preprocessor.fit_transform(frame)
 
         self._risk_model = self._make_estimator()
         self._risk_model.fit(features, risk_values)
-        self._fraud_model = self._make_estimator()
-        self._fraud_model.fit(features, fraud_values)
+        self._fraud_model = None
+        self._fraud_range = None
+        if fraud_values is not None:
+            self._fraud_model = self._make_estimator()
+            self._fraud_model.fit(features, fraud_values)
+            self._fraud_range = (float(fraud_values.min()), float(fraud_values.max()))
 
         self._risk_range = (float(risk_values.min()), float(risk_values.max()))
-        self._fraud_range = (float(fraud_values.min()), float(fraud_values.max()))
         self._trained_at = datetime.now(timezone.utc).isoformat()
         return self
 
-    def predict_scores(self, frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    def predict_scores(self, frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray | None]:
         self._require_fitted()
         features = self._preprocessor.transform(frame)
         risk_scores = np.asarray(self._risk_model.predict(features), dtype=float)
-        fraud_scores = np.asarray(self._fraud_model.predict(features), dtype=float)
+        fraud_scores = None
+        if self._fraud_model is not None:
+            fraud_scores = np.asarray(self._fraud_model.predict(features), dtype=float)
         return risk_scores, fraud_scores
 
     def predict_one(self, record: Mapping[str, Any]) -> StructuredAssessment:
@@ -160,7 +165,7 @@ class StructuredScoreModel:
         risk_scores, fraud_scores = self.predict_scores(frame)
         return StructuredAssessment(
             risk_score=float(risk_scores[0]),
-            fraud_score=float(fraud_scores[0]),
+            fraud_score=None if fraud_scores is None else float(fraud_scores[0]),
             model=self.model_type,
         )
 
@@ -169,33 +174,34 @@ class StructuredScoreModel:
         frame: pd.DataFrame,
     ) -> list[StructuredAssessment]:
         risk_scores, fraud_scores = self.predict_scores(frame)
+        fraud_values = [None] * len(risk_scores) if fraud_scores is None else [float(v) for v in fraud_scores]
         return [
             StructuredAssessment(
                 risk_score=float(risk),
-                fraud_score=float(fraud),
+                fraud_score=fraud,
                 model=self.model_type,
             )
-            for risk, fraud in zip(risk_scores, fraud_scores, strict=True)
+            for risk, fraud in zip(risk_scores, fraud_values, strict=True)
         ]
 
     def evaluate(
         self,
         frame: pd.DataFrame,
         risk_targets: Sequence[float],
-        fraud_targets: Sequence[float],
+        fraud_targets: Sequence[float] | None = None,
     ) -> dict[str, Any]:
         risk_scores, fraud_scores = self.predict_scores(frame)
-        return {
-            "risk": evaluate_regressor(risk_targets, risk_scores),
-            "fraud": evaluate_regressor(fraud_targets, fraud_scores),
-        }
+        result = {"risk": evaluate_regressor(risk_targets, risk_scores), "fraud": None}
+        if fraud_targets is not None and fraud_scores is not None:
+            result["fraud"] = evaluate_regressor(fraud_targets, fraud_scores)
+        return result
 
     def save(self, path: str | Path) -> Path:
         self._require_fitted()
         output_path = Path(path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         bundle = {
-            "artifact_version": _ARTIFACT_VERSION,
+            "artifact_version": 2,
             "model_type": self.model_type,
             "preprocessor": self._preprocessor,
             "risk_model": self._risk_model,
@@ -233,7 +239,7 @@ class StructuredScoreModel:
             )
 
         bundle = joblib.load(input_path)
-        if bundle.get("artifact_version") != _ARTIFACT_VERSION:
+        if bundle.get("artifact_version") not in {_ARTIFACT_VERSION, 2}:
             raise ValueError("Unsupported structured model artifact version")
         model_type = bundle.get("model_type")
         if model_type not in {"decision_tree", "xgboost"}:

@@ -28,7 +28,7 @@ class DatasetConfig:
     )
     categorical_features: tuple[str, ...] = ("network_status",)
     risk_column: str = "risk_score"
-    fraud_column: str = "fraud_score"
+    fraud_column: str = "fraud_score"  # set to "" when no real fraud label exists
 
     def __post_init__(self) -> None:
         if not self.text_columns:
@@ -37,8 +37,8 @@ class DatasetConfig:
             raise ValueError("At least one structured feature is required")
         if not self.label_column.strip():
             raise ValueError("label_column cannot be empty")
-        if not self.risk_column.strip() or not self.fraud_column.strip():
-            raise ValueError("risk_column and fraud_column cannot be empty")
+        if not self.risk_column.strip():
+            raise ValueError("risk_column cannot be empty")
 
         feature_names = list(self.numeric_features) + list(self.categorical_features)
         if len(feature_names) != len(set(feature_names)):
@@ -55,8 +55,10 @@ class DatasetConfig:
             + [self.label_column]
             + list(self.numeric_features)
             + list(self.categorical_features)
-            + [self.risk_column, self.fraud_column]
+            + [self.risk_column]
         )
+        if self.fraud_column.strip():
+            columns.append(self.fraud_column)
         return tuple(dict.fromkeys(columns))
 
     def to_dict(self) -> dict[str, Any]:

@@ -1,8 +1,8 @@
 # Health-claim training data review
 
-Reviewed 17 December 2026. Training has **not** been completed.
-This search did not establish an openly usable, verified real Indian
-claim-level fraud dataset. This is not a claim that none exists.
+Reviewed 17 December 2026. Supervised **Indian claim-fraud** training has **not** been completed (no verified real Indian claim-level fraud dataset with documented labels was obtained).
+
+**Completed (real, health-only):** trained a health-insurance cost-risk model on Kaggle Medical Cost Personal dataset (`ml/data/insurance.csv`, 1338 real rows, 0 synthetic rows, no vehicle fields). Labels/targets are deterministically derived from real charges (median split + normalized charges). `fraud_score` is null (no real fraud label). Metrics: `ml/artifacts/metrics.json`. This is a risk signal only — not fraud adjudication and not an Indian claim-fraud model.
 
 | Source | Finding | Training decision |
 | --- | --- | --- |

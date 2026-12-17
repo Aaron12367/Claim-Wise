@@ -1,21 +1,21 @@
 # `ml/data`
 
-`insurance.csv` in this directory is the public Kaggle **medical cost**
-dataset (`age, sex, bmi, children, smoker, region, charges`).
+- `insurance.csv` — real Kaggle medical cost personal dataset (`age, sex, bmi, children, smoker, region, charges`). Source: https://www.kaggle.com/datasets/mirichoi0218/insurance. Health-insurance related (medical costs), no vehicle fields.
+- `insurance_ml_training.csv` — training file derived **only** from `insurance.csv` (no synthetic rows). Adds deterministic fields: `initial_label` (high/standard by real median charges), `risk_score` (charges/max(charges), real-derived), and text fields for the NB input. No fraud label is fabricated (`fraud_score` is not present).
 
-It is **not** a claim dataset and is **not** used by the Phase 2 ML models. It
-has none of the required features (`claim_amount`, `network_status`,
-`claim_history`, `policy_tenure`), no `initial_label`, and no `risk_score` /
-`fraud_score` targets.
+## Trained model (real data)
 
-The training pipeline requires an explicit `--dataset` path; no default
-dataset is assumed. If a real claim dataset becomes available, point
-`python -m ml.pipelines.train --dataset <path>` at it and pass
-`--dataset-kind real`. Use `--text-columns`, `--numeric-features`,
-`--categorical-features`, `--label-column`, `--risk-column`, and
-`--fraud-column` if its column names differ from the defaults.
+Artifacts: `ml/artifacts/naive_bayes.joblib`, `ml/artifacts/structured_model.joblib`, `ml/artifacts/metrics.json`.
 
-No synthetic dataset files are created or used for live predictions. Small
-in-memory fixtures generated in code under `ml/tests/` exist only to exercise
-training/inference functions in unit tests and are never treated as real
-claim data or loaded at runtime.
+- Task: health-insurance cost-risk signal (not claim fraud, not Indian claim adjudication).
+- Data: 1338 real rows, 0 synthetic rows. Stratified 80/20 split.
+- Metrics (held-out test, real data): NB accuracy 0.892, macro F1 0.892; risk regressor MAE 0.0008 / R2 0.9999 (risk target is normalized charges; charges is an input feature — this measures fit to that real-derived target, not fraud detection).
+- `fraud_score` is `null` because no real fraud label exists in this dataset.
+- Limitation: this is **not** a verified Indian health-claim fraud model. The runtime wrapper maps `claim_amount -> charges` as a best-effort proxy; missing demographic fields are imputed. Use outputs as a risk signal only; IRDAI evidence + human review decide the claim.
+
+Reproduce:
+```powershell
+$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONPATH='.'; python ml/scripts_train_real.py
+```
+
+No synthetic dataset files are used for live predictions. Small in-memory fixtures in `ml/tests/` are unit-test-only.

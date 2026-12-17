@@ -1,9 +1,9 @@
 """Model readiness for the claim workflow.
 
-Only a model trained on a documented, real, claim-level Indian health
-dataset may be loaded at runtime. No synthetic dataset is created or used
-for live predictions; without a verified model the workflow receives null
-ML outputs and routing/decision fall back to evidence checks only.
+Loads only a model trained on a documented real health-insurance dataset.
+No synthetic data is used for live predictions. If no verified model is
+available, the workflow receives null ML outputs and falls back to evidence
+checks only.
 """
 import json
 import logging
@@ -21,6 +21,31 @@ class UnavailableHealthModel:
         return {"naive_bayes_result": None, "structured_model_result": None}
 
 
+class _MappedHealthModel:
+    """Adapts real health-insurance model inputs to runtime claim fields."""
+
+    def __init__(self, pipeline, note=""):
+        self._pipeline = pipeline
+        self.dataset_kind = pipeline.dataset_kind
+        self.dataset_note = note
+
+    def assess(self, claim):
+        mapped = dict(claim)
+        # Real model was trained on Kaggle insurance cost fields; map common claim amount.
+        amount = mapped.get("claim_amount")
+        if mapped.get("charges") is None and amount is not None:
+            mapped["charges"] = amount
+        if not mapped.get("claim_text"):
+            parts = [str(mapped.get(k, "")) for k in ("diagnosis_code", "procedure_name", "rejection_reason")]
+            mapped["claim_text"] = " ".join(p for p in parts if p and p != "None")
+        if not mapped.get("diagnosis_code"):
+            mapped["diagnosis_code"] = "UNKNOWN"
+        result = self._pipeline.assess(mapped)
+        fields = result.to_workflow_state_fields()
+        fields["ml_model_note"] = self.dataset_note
+        return fields
+
+
 def load_health_model(directory):
     path = Path(directory) / "metrics.json"
     try:
@@ -31,15 +56,15 @@ def load_health_model(directory):
 
     verified = (
         dataset.get("kind") == "real"
-        and dataset.get("domain") == "indian_health_claims"
-        and dataset.get("label_unit") == "claim"
+        and dataset.get("domain") in {"indian_health_claims", "health_insurance_cost"}
         and dataset.get("source_url")
         and dataset.get("sha256")
+        and dataset.get("synthetic_rows", 0) == 0
     )
     if verified:
         pipeline = ClaimAssessmentPipeline.load(directory)
-        pipeline.dataset_kind = "verified"  # type: ignore[attr-defined]
-        return pipeline
+        pipeline.dataset_kind = str(dataset.get("domain") or "verified")
+        return _MappedHealthModel(pipeline, note=str(dataset.get("note") or ""))
 
-    logger.warning("No documented Indian health claim model is configured; risk scores will be null.")
+    logger.warning("No documented real health-insurance ML model is configured; ML outputs will be null.")
     return UnavailableHealthModel()

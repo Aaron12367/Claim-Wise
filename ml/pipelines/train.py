@@ -56,6 +56,7 @@ def train_from_csv(
     dataset_config: DatasetConfig | None = None,
     training_config: TrainingConfig | None = None,
     dataset_kind: str = "unknown",
+    dataset_metadata: dict[str, Any] | None = None,
 ) -> TrainingArtifacts:
     """Train both model families from a configured CSV dataset.
 
@@ -93,6 +94,8 @@ def train_from_csv(
         split.test[dataset_config.label_column],
     )
 
+    fraud_train = None if not dataset_config.fraud_column.strip() else split.train[dataset_config.fraud_column]
+    fraud_test = None if not dataset_config.fraud_column.strip() else split.test[dataset_config.fraud_column]
     structured = StructuredScoreModel(
         model_type=training_config.structured_model,
         numeric_features=dataset_config.numeric_features,
@@ -107,13 +110,13 @@ def train_from_csv(
     ).fit(
         split.train,
         split.train[dataset_config.risk_column],
-        split.train[dataset_config.fraud_column],
+        fraud_train,
     )
 
     structured_metrics = structured.evaluate(
         split.test,
         split.test[dataset_config.risk_column],
-        split.test[dataset_config.fraud_column],
+        fraud_test,
     )
 
     output_path = Path(output_dir)
@@ -127,6 +130,7 @@ def train_from_csv(
             "path": str(Path(dataset_path)),
             "kind": dataset_kind,
             **summary.to_dict(),
+            **(dataset_metadata or {}),
         },
         "split": {
             **split.to_dict(),

@@ -89,13 +89,13 @@ def load_dataset(
 
     # Targets must be numeric/finite. Coerce first so malformed values are
     # treated as missing, then drop those rows rather than inventing targets.
-    target_columns = [config.risk_column, config.fraud_column]
+    target_columns = [config.risk_column] + ([config.fraud_column] if config.fraud_column.strip() else [])
     for column in target_columns:
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
-    frame = frame[
-        np.isfinite(frame[config.risk_column])
-        & np.isfinite(frame[config.fraud_column])
-    ]
+    valid = np.isfinite(frame[config.risk_column])
+    if config.fraud_column.strip():
+        valid = valid & np.isfinite(frame[config.fraud_column])
+    frame = frame[valid]
 
     label_series = frame[config.label_column].astype("object")
     label_series = label_series.map(
@@ -121,7 +121,7 @@ def load_dataset(
     if len(frame) < 2:
         raise DatasetValidationError(
             "Dataset must contain at least two usable rows with non-null "
-            "initial_label, risk_score, and fraud_score"
+            "initial_label and required target scores"
         )
 
     label_counts = frame[config.label_column].value_counts().sort_index()
