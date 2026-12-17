@@ -33,13 +33,15 @@ returns `null` assessment fields; it never fabricates a prediction or verdict.
 **Assessment:** `POST /api/v1/claims/{claim_id}/assessment` runs the LangGraph
 workflow. The default health policy reviews the stated rejection reason against
 retrieved IRDAI passages and returns `INSUFFICIENT_INFO` when the facts or
-evidence do not support a conclusion. ML scores are returned only when a model
-trained on documented Indian health-claim data is configured; otherwise they
-are `null` rather than invented.
+evidence do not support a conclusion. ML models run only when a verified
+real Indian health-claim model is configured (labelled in the assessment
+payload); otherwise ML outputs are `null`. Scores never decide a rejected
+claim's verdict and are not shown to users.
 
 **Human review:** reviewer confirmations and overrides are stored with a
-bounded agreement reward (+1/-1). The reward updates only the retrieval-query
-strategy bandit. It does not retrain models or learn verdicts.
+bounded agreement reward (+1/-1). The reward updates the retrieval-query
+strategy bandit and the routing skip threshold. It does not retrain models
+or learn verdicts.
 """
 
 _OPENAPI_TAGS = [

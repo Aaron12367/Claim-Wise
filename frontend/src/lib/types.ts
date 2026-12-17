@@ -107,6 +107,7 @@ export interface ClaimAssessment {
   risk_score: number | null;
   fraud_score: number | null;
   compliance: ComplianceResult | null;
+  ml_dataset_kind?: string | null;
 }
 
 /** Final decision response (`POST .../assessment`). */

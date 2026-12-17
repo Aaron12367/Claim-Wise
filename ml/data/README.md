@@ -15,22 +15,7 @@ dataset is assumed. If a real claim dataset becomes available, point
 `--categorical-features`, `--label-column`, `--risk-column`, and
 `--fraud-column` if its column names differ from the defaults.
 
-Synthetic fixtures for tests live in `ml/tests/synthetic.py` and are never
-treated as real claim data.
-
-## `indian_health_synthetic_demo.csv` (synthetic demo only)
-
-This 400-row CSV (copied from the previously generated local synthetic
-training file) exists only to exercise the training/inference pipeline
-end-to-end: Naive Bayes text classification and Decision Tree structured
-risk/fraud regression. Its `initial_label`, `risk_score`, and `fraud_score`
-targets are formula-generated demo targets — they are **not** adjudicated
-Indian health-claim outcomes and must not be reported as real-world accuracy.
-
-It is intentionally **not** loaded by the runtime workflow:
-`ml/readiness.py` only loads artifacts whose `metrics.json` documents a real,
-claim-level Indian health dataset. Train a demo into a scratch directory with:
-
-```powershell
-python -m ml.pipelines.train --dataset ml/data/indian_health_synthetic_demo.csv --dataset-kind synthetic --output-dir <scratch-dir>
-```
+No synthetic dataset files are created or used for live predictions. Small
+in-memory fixtures generated in code under `ml/tests/` exist only to exercise
+training/inference functions in unit tests and are never treated as real
+claim data or loaded at runtime.

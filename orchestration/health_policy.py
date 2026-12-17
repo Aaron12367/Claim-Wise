@@ -76,9 +76,59 @@ class HealthEvidencePolicy:
     def __init__(self) -> None:
         self.feedback = RetrievalBandit()
 
+    def _skip_threshold(self) -> float:
+        """ML-confidence needed to skip RAG for a fresh claim.
+
+        Reviewer rewards feed routing: sustained confirmations lower the
+        bar slightly (0.85), overturns raise it (0.97); default is 0.90.
+        """
+        try:
+            snapshot = self.feedback.snapshot()
+        except Exception:  # noqa: BLE001 - routing must never fail on feedback
+            return 0.90
+        if not snapshot:
+            return 0.90
+        mean_reward = sum(float(row.get("mean_reward", 0.0)) for row in snapshot) / len(snapshot)
+        return min(0.97, max(0.85, 0.90 - 0.07 * mean_reward))
+
+    @staticmethod
+    def _confidently_low_risk(naive_bayes: Any, structured: Any, threshold: float) -> bool:
+        if not isinstance(naive_bayes, Mapping) or not isinstance(structured, Mapping):
+            return False
+        try:
+            confidence = float(naive_bayes.get("confidence"))
+            risk = float(structured.get("risk_score"))
+            fraud = float(structured.get("fraud_score"))
+        except (TypeError, ValueError):
+            return False
+        return (
+            str(naive_bayes.get("classification")) == "LOW_RISK"
+            and confidence >= threshold
+            and risk <= 0.30
+            and fraud <= 0.30
+        )
+
     def evaluate_routing(self, **kwargs: Any) -> RoutingDecision:
         valid = kwargs.get("validation_status") == "valid"
-        return RoutingDecision(valid, "Review the rejection against the health-insurance circular." if valid else "Invalid claim input.")
+        if not valid:
+            return RoutingDecision(False, "Invalid claim input.")
+        claim_input = kwargs.get("claim_input") or {}
+        # Diagram Step 5: skip RAG only for a fresh claim (no typed or
+        # document-inferred rejection reason) that the ML signals confidently
+        # rate low-risk. Rejected-claim reviews always go through RAG.
+        fresh = _effective_reason(claim_input) == "OTHER"
+        if fresh and self._confidently_low_risk(
+            kwargs.get("naive_bayes_result"),
+            kwargs.get("structured_model_result"),
+            self._skip_threshold(),
+        ):
+            return RoutingDecision(
+                False,
+                "Confidently low-risk fresh claim: regulatory retrieval not required.",
+            )
+        return RoutingDecision(
+            True, "Flagged, uncertain, or rejection review: retrieve IRDAI passages."
+        )
 
     def retrieval_request(self, context: Mapping[str, Any]) -> tuple[str, str, str]:
         reason = _effective_reason(context)
@@ -109,6 +159,18 @@ class HealthEvidencePolicy:
 
         if state.get("validation_status") != "valid":
             return insufficient("The claim details could not be validated. Check the amount, diagnosis and policy ID.")
+        # RAG skipped only on the fresh confidently-low-risk routing path.
+        if state.get("rag_required") is False and self._confidently_low_risk(
+            state.get("naive_bayes_result"),
+            state.get("structured_model_result"),
+            self._skip_threshold(),
+        ):
+            return FinalDecision(
+                "APPROVE",
+                "The claim was approved on the information supplied. This does not "
+                "replace the insurer's review of the complete policy wording and "
+                "supporting documents.",
+            )
         context = state.get("claim_input") or {}
         reason = _effective_reason(context)
         if reason not in QUERIES:

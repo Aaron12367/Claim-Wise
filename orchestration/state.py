@@ -27,6 +27,7 @@ class ClaimWorkflowState(TypedDict, total=False):
     validation_status: str
     naive_bayes_result: dict[str, Any] | None
     structured_model_result: dict[str, Any] | None
+    ml_dataset_kind: str | None
     routing_reason: str | None
     rag_required: bool | None
     rag_result: dict[str, Any] | None

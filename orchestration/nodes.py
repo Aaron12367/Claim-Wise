@@ -172,6 +172,7 @@ class WorkflowNodes:
             }
 
         fields["processing_error"] = None
+        fields["ml_dataset_kind"] = str(getattr(self.ml, "dataset_kind", "unknown"))
         return fields
 
     def route(self, state: ClaimWorkflowState) -> dict[str, Any]:
