@@ -1,0 +1,39 @@
+{
+  "artifact_version": 1,
+  "generated_at": "2026-12-17T10:37:05.670100+00:00",
+  "corpus_dir": "rag\\data",
+  "chunk_count": 62,
+  "documents": [
+    {
+      "doc_id": "irdai_health_master_circular_2024",
+      "title": "Master Circular on Health Insurance Business",
+      "publisher": "Insurance Regulatory and Development Authority of India (IRDAI)",
+      "filename": "irdaihealth.pdf",
+      "reference": "IRDAI/HLT/CIR/PRO/84/5/2024",
+      "document_type": "master_circular",
+      "effective_date": "2024-05-29",
+      "source_url": "https://irdai.gov.in/web/guest/document-detail?documentId=4942918",
+      "page_count": 30
+    }
+  ],
+  "chunking": {
+    "chunk_size": 1200,
+    "chunk_overlap": 200,
+    "min_chunk_chars": 80
+  },
+  "embedding": {
+    "backend": "tfidf",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 20000,
+    "min_df": 1,
+    "sentence_transformer_model": "sentence-transformers/all-MiniLM-L6-v2"
+  },
+  "retrieval": {
+    "top_k": 5,
+    "min_similarity": 0.08
+  },
+  "notes": "Retrieved passages are source text from the indexed corpus. They are not proof of fraud and are not an automatic basis for claim rejection."
+}
