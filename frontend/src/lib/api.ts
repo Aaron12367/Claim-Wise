@@ -14,6 +14,7 @@ import type {
   HumanReviewInput,
   SuccessEnvelope,
 } from "./types";
+import type { StoredClaim } from "./storage";
 
 const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 
@@ -108,6 +109,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   let response: Response;
   try {
     response = await fetch(url, {
+      credentials: "include",
       method: options.method ?? "GET",
       body: options.body,
       headers: options.headers,
@@ -234,3 +236,26 @@ export async function listHumanReviews(
 export async function checkHealth(signal?: AbortSignal): Promise<HealthData> {
   return request<HealthData>("/health", { signal });
 }
+
+export interface AuthUser {
+  user_id: string;
+  name: string;
+  email: string;
+  profile_picture_url: string | null;
+  created_at: string;
+}
+
+export const getAuthConfig = () =>
+  request<{ google_client_id: string }>(`${API_PREFIX}/auth/config`);
+export const getCurrentUser = () => request<AuthUser | null>(`${API_PREFIX}/auth/me`);
+export const getLoginNonce = () =>
+  request<{ nonce: string }>(`${API_PREFIX}/auth/nonce`, { method: "POST" });
+export const loginWithGoogle = (credential: string) =>
+  request<AuthUser>(`${API_PREFIX}/auth/google`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ credential }),
+  });
+export const logoutUser = () =>
+  request<{ logged_out: boolean }>(`${API_PREFIX}/auth/logout`, { method: "POST" });
+export const listMyClaims = (signal?: AbortSignal) =>
+  request<StoredClaim[]>(`${API_PREFIX}/claims/mine`, { signal });

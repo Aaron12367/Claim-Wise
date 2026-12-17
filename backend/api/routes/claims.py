@@ -6,7 +6,8 @@ import logging
 from decimal import Decimal
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, UploadFile, Request, Response, status
+from backend.api.routes.auth import optional_user, require_user
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 
@@ -21,6 +22,7 @@ from backend.domain.claim import ClaimRecord, UploadedDocument
 from backend.schemas.claim import ClaimCreate, ClaimSubmissionData
 from backend.schemas.common import ErrorResponse, SuccessResponse
 from backend.services.claim_service import ClaimService
+from orchestration.schemas import ClaimAssessmentRequest
 
 logger = logging.getLogger(__name__)
 
@@ -164,6 +166,7 @@ async def submit_claim(
     ],
     claim_service: Annotated[ClaimService, Depends(get_claim_service)],
     settings: Annotated[Settings, Depends(get_app_settings)],
+    user: Annotated[dict | None, Depends(optional_user)],
 ) -> SuccessResponse[ClaimSubmissionData]:
     try:
         claim = ClaimCreate(
@@ -195,5 +198,31 @@ async def submit_claim(
         await _read_upload(upload, settings.max_upload_size_bytes)
         for upload in supporting_documents
     ]
-    record = await claim_service.submit_claim(claim, documents)
+    record = await claim_service.submit_claim(claim, documents, user_id=user["user_id"] if user else None)
     return SuccessResponse(data=_to_response(record))
+
+
+@router.get("/mine")
+def list_my_claims(request: Request, response: Response, user=Depends(require_user)):
+    """Only the authenticated user's history, never a global claims list."""
+    repository = request.app.state.claim_repository
+    with repository.connection() as conn:
+        rows = conn.execute(
+            "SELECT claim_id FROM claims WHERE user_id = ? ORDER BY submitted_at DESC LIMIT 200",
+            (user["user_id"],),
+        ).fetchall()
+    history = []
+    for row in rows:
+        record = repository.get(row["claim_id"])
+        decision = repository.latest_decision(record.claim_id)
+        context = decision.state.get("claim_input", {}) if decision else {}
+        history.append({
+            "claimId": record.claim_id,
+            "claim": _to_response(record).model_dump(mode="json"),
+            "decision": decision.to_contract_dict() if decision else None,
+            "features": {key: context[key] for key in ClaimAssessmentRequest.model_fields if key in context},
+            "assessmentError": None,
+            "updatedAt": decision.decided_at if decision else record.submitted_at.isoformat(),
+        })
+    response.headers["Cache-Control"] = "no-store"
+    return SuccessResponse(data=history)

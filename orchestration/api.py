@@ -11,6 +11,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from backend.schemas.common import SuccessResponse
+from backend.api.routes.auth import authorize_claim
 from orchestration.review import InvalidReviewError, UnknownDecisionError
 from orchestration.schemas import (
     ClaimAssessmentRequest,
@@ -84,6 +85,7 @@ async def assess_claim(
     service: ClaimWorkflowService = Depends(get_workflow_service),
 ) -> SuccessResponse[ClaimDecisionData]:
     repository = get_claim_repository(request)
+    authorize_claim(request, claim_id)
     record = repository.get(claim_id)
     if record is None:
         raise HTTPException(
@@ -117,6 +119,7 @@ async def record_human_review(
     service: ClaimWorkflowService = Depends(get_workflow_service),
 ) -> SuccessResponse[HumanReviewData]:
     repository = get_claim_repository(request)
+    authorize_claim(request, claim_id)
     if repository.get(claim_id) is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -156,6 +159,7 @@ async def list_human_reviews(
     service: ClaimWorkflowService = Depends(get_workflow_service),
 ) -> SuccessResponse[list[HumanReviewData]]:
     repository = get_claim_repository(request)
+    authorize_claim(request, claim_id)
     if repository.get(claim_id) is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

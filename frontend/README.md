@@ -49,7 +49,7 @@ backend defaults.
 
 ### Environment
 
-Copy `frontend/.env.example` to `frontend/.env.local` if the backend is not on
+Create a local `frontend/.env.local` containing `VITE_API_BASE_URL=http://localhost:8000` if the backend is not on
 `http://localhost:8000`:
 
 ```dotenv
@@ -142,7 +142,6 @@ frontend/
 │   ├── pages/          # dashboard, submit, results, history, review, 404
 │   ├── styles/         # global responsive CSS
 │   └── tests/          # Vitest + Testing Library suite
-├── .env.example
 └── vite.config.ts
 ```
 

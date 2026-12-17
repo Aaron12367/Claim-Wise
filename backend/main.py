@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.router import api_router
 from backend.api.routes import health
+from backend.api.routes import auth
 from backend.core.config import Settings, get_settings
 from backend.core.error_handlers import register_exception_handlers
 from backend.repositories.sqlite_store import SqliteReviewStore, SqliteStore
@@ -131,6 +132,7 @@ def create_app(
 
     app.include_router(health.router)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
+    app.include_router(auth.router, prefix=settings.api_v1_prefix)
     app.include_router(workflow_router, prefix=settings.api_v1_prefix)
 
     logger.debug(

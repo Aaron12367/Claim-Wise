@@ -9,6 +9,7 @@ import {
 import { AppShell } from "./components/layout/AppShell";
 import { ClaimHistoryProvider } from "./context/ClaimHistoryContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { DashboardPage } from "./pages/DashboardPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -27,10 +28,15 @@ function ScrollToTop() {
 }
 
 export function App() {
+  return <AuthProvider><AuthenticatedApp /></AuthProvider>;
+}
+
+function AuthenticatedApp() {
+  const { user, loading } = useAuth();
   return (
     <ThemeProvider>
       <BrowserRouter>
-        <ClaimHistoryProvider>
+        <ClaimHistoryProvider key={loading ? "loading" : user?.user_id ?? "guest"}>
           <ScrollToTop />
           <AppShell>
             <Routes>

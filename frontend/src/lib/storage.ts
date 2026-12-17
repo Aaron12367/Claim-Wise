@@ -1,10 +1,7 @@
 /**
- * Browser-local claim history.
- *
- * The current backend exposes claim intake, assessment, and review endpoints
- * but no claim list/detail endpoint. Until such an endpoint is agreed and
- * implemented, the dashboard and history pages read from this browser-local
- * snapshot store. Records only ever contain real API responses.
+ * Guest browser-local claim history and shared history types.
+ * Signed-in history is loaded from the user-scoped backend API instead.
+ * Records only ever contain real API responses.
  */
 
 import type {

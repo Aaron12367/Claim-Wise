@@ -2,6 +2,8 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../context/AuthContext";
+import { ProfileAvatar } from "../ProfileAvatar";
 import { IntroScreen } from "../intro/IntroScreen";
 import {
   DashboardIcon,
@@ -47,6 +49,7 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggleTheme } = useTheme();
+  const { user, loading } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -72,6 +75,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </a>
 
           <div className="shell__controls">
+            {user ? <span className="profile-nav-name">{user.name || user.email}</span> : (
+              <NavLink className="profile-signin-link" to="/profile">{loading ? "Checking sign-in…" : "Sign in"}</NavLink>
+            )}
             <button
               type="button"
               className="icon-button theme-toggle"
@@ -92,10 +98,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               title="Profile"
               onClick={() => navigate("/profile")}
             >
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              {user ? <ProfileAvatar name={user.name} url={user.profile_picture_url} /> : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="M20 21a8 8 0 0 0-16 0" />
                 <circle cx="12" cy="8" r="4" />
-              </svg>
+              </svg>}
             </button>
           </div>
         </div>

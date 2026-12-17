@@ -12,7 +12,7 @@ def test_health_returns_success_envelope(client):
     assert payload["error"] is None
     data = payload["data"]
     assert data["status"] == "ok"
-    assert data["service"] == "AI Claim Fighter API"
+    assert data["service"] == "ClaimWise API"
     assert data["version"] == "0.1.0"
     assert data["environment"] == "test"
     assert data["timestamp"]
@@ -26,7 +26,7 @@ def test_swagger_ui_and_openapi_are_available(client):
     schema_response = client.get("/openapi.json")
     assert schema_response.status_code == 200
     schema = schema_response.json()
-    assert schema["info"]["title"] == "AI Claim Fighter API"
+    assert schema["info"]["title"] == "ClaimWise API"
     assert "/health" in schema["paths"]
     assert "/api/v1/claims" in schema["paths"]
 

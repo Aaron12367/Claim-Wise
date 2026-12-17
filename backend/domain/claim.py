@@ -45,3 +45,4 @@ class ClaimRecord:
     submitted_at: datetime
     processing_status: ProcessingStatus = ProcessingStatus.RECEIVED
     extracted_document_text: str = ""
+    user_id: str | None = None

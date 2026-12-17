@@ -16,10 +16,14 @@ import { ScaleIcon } from "../components/layout/icons";
 
 export function ReviewPage() {
   const { claimId = "" } = useParams();
-  const { getClaim } = useClaimHistory();
+  const { getClaim, loading } = useClaimHistory();
   const claim = getClaim(claimId);
   const [refreshKey, setRefreshKey] = useState(0);
   const [lastRecorded, setLastRecorded] = useState<HumanReview | null>(null);
+
+  if (!claim && loading) {
+    return <div className="page"><p role="status">Loading your saved claim…</p></div>;
+  }
 
   if (!claim) {
     return (
@@ -27,7 +31,7 @@ export function ReviewPage() {
         <PageHeader title="Claim not found" />
         <Card>
           <EmptyState
-            title="This claim is not in the browser history"
+            title="This claim is not in your history"
             description="Open the claim from the history page before reviewing it."
             action={
               <Link className="button button--primary" to="/history">
@@ -46,7 +50,7 @@ export function ReviewPage() {
         <PageHeader title="Review unavailable" />
         <Card>
           <Alert tone="warning" title="No AI decision to review">
-            The claim has no assessment result in this browser. Run or retry the
+            The claim has no saved assessment result. Run or retry the
             assessment first.
           </Alert>
           <div className="hero-actions">

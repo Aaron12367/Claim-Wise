@@ -69,7 +69,7 @@ describe("HistoryPage", () => {
     renderRoutes("/history", [{ path: "/history", element: <HistoryPage /> }]);
 
     expect(screen.getByText("No claims in this browser")).toBeInTheDocument();
-    expect(screen.getByText(/Claims filed from another device or browser/i)).toBeInTheDocument();
+    expect(screen.getByText(/Guest history shows claims submitted in this browser/i)).toBeInTheDocument();
   });
 });
 

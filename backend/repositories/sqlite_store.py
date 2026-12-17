@@ -14,6 +14,23 @@ from orchestration.contracts import ClaimDecision
 from orchestration.review import HumanReviewRecord, _summarize
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    user_id TEXT PRIMARY KEY,
+    google_id TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    profile_picture_url TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(user_id),
+    expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS auth_nonces (
+    nonce_hash TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS claims (
     claim_id TEXT PRIMARY KEY,
     submitted_at TEXT NOT NULL,
@@ -24,7 +41,8 @@ CREATE TABLE IF NOT EXISTS claims (
     status TEXT NOT NULL,
     rejection_reason TEXT,
     uploaded_document_path TEXT,
-    claim_payload_json TEXT NOT NULL
+    claim_payload_json TEXT NOT NULL,
+    user_id TEXT REFERENCES users(user_id)
 );
 CREATE TABLE IF NOT EXISTS assessments (
     assessment_id TEXT PRIMARY KEY,
@@ -69,6 +87,9 @@ class SqliteStore:
             columns = {row["name"] for row in conn.execute("PRAGMA table_info(claims)")}
             if "policyholder_name" not in columns:
                 conn.execute("ALTER TABLE claims ADD COLUMN policyholder_name TEXT")
+            if "user_id" not in columns:
+                conn.execute("ALTER TABLE claims ADD COLUMN user_id TEXT REFERENCES users(user_id)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_claims_user_id ON claims(user_id)")
 
     @contextmanager
     def connection(self):
@@ -96,6 +117,7 @@ class SqliteStore:
         payload = json.loads(row["claim_payload_json"])
         return ClaimRecord(
             claim_id=row["claim_id"], claim_amount=Decimal(payload["claim_amount"]),
+            user_id=row["user_id"],
             diagnosis_code=row["diagnosis_code"], policy_id=payload["policy_id"],
             supporting_documents=tuple(DocumentMetadata(**d) for d in payload["supporting_documents"]),
             submitted_at=datetime.fromisoformat(row["submitted_at"]),
@@ -181,10 +203,11 @@ class SqliteStore:
                 conn.execute(
                     "INSERT INTO claims (claim_id, submitted_at, policyholder_name, policy_number, "
                     "diagnosis_code, claim_amount, status, rejection_reason, uploaded_document_path, "
-                    "claim_payload_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "claim_payload_json, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (record.claim_id, record.submitted_at.isoformat(), None, record.policy_id,
                      record.diagnosis_code, float(record.claim_amount), record.processing_status.value,
-                     None, json.dumps(paths[:len(documents)]) if documents else None, json.dumps(payload)),
+                     None, json.dumps(paths[:len(documents)]) if documents else None, json.dumps(payload),
+                     record.user_id),
                 )
         except BaseException:
             for path in paths:

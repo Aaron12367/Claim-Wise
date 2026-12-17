@@ -30,10 +30,14 @@ import {
 export function ResultsPage() {
   const { claimId } = useParams();
   const navigate = useNavigate();
-  const { claims, getClaim, updateClaim } = useClaimHistory();
+  const { claims, getClaim, updateClaim, loading } = useClaimHistory();
   const claim = claimId ? getClaim(claimId) : claims[0];
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
+
+  if (!claim && loading) {
+    return <div className="page"><p role="status">Loading your saved claim…</p></div>;
+  }
 
   if (!claim) {
     return (
@@ -46,12 +50,12 @@ export function ResultsPage() {
           <EmptyState
             title={
               claimId
-                ? "This claim is not in the browser history"
+                ? "This claim is not in your history"
                 : "No claim selected"
             }
             description={
               claimId
-                ? "This claim is not available in this browser’s saved claim history. Open it from the history page on the same browser, or submit a new claim."
+                ? "Sign in with the account that submitted this claim, or open it from your claim history. Guest claims are available only in the browser where they were submitted."
                 : "Submit a claim or open one from your claim history to read its decision report and IRDAI regulatory citations."
             }
             action={

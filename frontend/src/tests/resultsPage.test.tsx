@@ -157,10 +157,10 @@ describe("ResultsPage", () => {
     renderResults();
 
     expect(
-      screen.getByText("This claim is not in the browser history"),
+      screen.getByText("This claim is not in your history"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/not available in this browser’s saved claim history/i),
+      screen.getByText(/Sign in with the account that submitted this claim/i),
     ).toBeInTheDocument();
   });
 

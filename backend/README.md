@@ -1,20 +1,69 @@
 # AI Claim Fighter -- Backend (Phase 1)
 
+## Google sign-in (optional)
+
+1. In Google Cloud Console create an OAuth client of type **Web application**.
+   Configure Google Auth Platform branding/audience and consent; add test users
+   if the app's testing configuration requires them. No Google API key, client
+   secret or redirect URI is needed for this Google Identity Services popup flow.
+2. Add the exact frontend authorized JavaScript origins:
+   `http://localhost:5173` and `http://127.0.0.1:5173`.
+3. Set `CLAIM_GOOGLE_CLIENT_ID` in your shell before starting the backend,
+   or in a local, ignored root `.env` containing `CLAIM_GOOGLE_CLIENT_ID=your-client-id`.
+   Use your own client ID; never put credentials in source code.
+4. Install `python -m pip install -r requirements.txt` from the repository root.
+   Start backend on `localhost:8000` and frontend on `localhost:5173`.
+   Keep the hostname consistent for cookie sessions. If using `127.0.0.1`,
+   use it for **both**, with `VITE_API_BASE_URL=http://127.0.0.1:8000`.
+5. Open Profile → Google's standard sign-in button. Google supplies name,
+   verified email and picture; these are upserted into `users`.
+
+The frontend obtains the public client ID from `/api/v1/auth/config`; it does
+not require a second frontend OAuth setting. This ID is necessarily visible
+in the browser. Google ID tokens are verified on the backend, not retained.
+Revocable opaque session cookies are HttpOnly, SameSite=Lax, expire in 7 days,
+and have only their hashes stored in `auth_sessions`. Set
+`CLAIM_SESSION_COOKIE_SECURE=true` for HTTPS deployments. Deploy frontend and
+backend on the same site; arbitrary cross-site cookie deployments are outside
+this minimal setup. Allow only trusted frontend origins in `CLAIM_CORS_ORIGINS`.
+
+Signed-in submissions use the session's `user_id` (never a client-provided owner).
+Their dashboard/history loads from `GET /api/v1/claims/mine`, restricted to that
+user. Assessment/review endpoints hide owned claims from other users.
+Guest submissions still work; existing anonymous claims are not silently
+assigned to whichever user logs in next. Guest history remains browser-local.
+The former manually entered local profile is not imported into Google profiles.
+
+Manual acceptance test: sign in with your Google account, check name/photo,
+submit and assess a claim, refresh, restart backend, then confirm `/auth/me`
+and `/claims/mine` still return your records. Sign out and sign in with a
+different account to check isolation. The automated auth tests mock only the
+Google verifier; they do not constitute a real-account Google login test.
+
+If Google reports **"The given origin is not allowed for the given client ID"**,
+edit that same Web client in Google Auth Platform → Clients and add the exact
+page origin under **Authorized JavaScript origins** (not redirect URIs).
+Save, allow time for Google's configuration to propagate, then refresh Profile.
+The development server uses a strict port so it cannot silently move to 5174
+and break the authorized origin. If `/api/v1/auth/config` returns 404, an older
+backend is probably still using port 8000: stop it and run the current app from
+the repository root with `python -m uvicorn backend.main:app --reload --port 8000`.
+
 ## Persistent storage
 
 The API now stores claims, assessments and human reviews in SQLite using
 Python's `sqlite3`. By default the file is `data/claim_fighter.db`; set
 `CLAIM_DATABASE_PATH` to override it. Validated uploads and extracted PDF text
 are kept on disk under `data/uploads/` (override with `CLAIM_UPLOADS_DIR`).
-SQLite contains metadata, references and assessment/review JSON, **not PDF
-bytes or extracted document content**. Both directories are ignored by Git.
+SQLite contains metadata, references and assessment/review audit JSON, not PDF
+bytes. Uploads and extracted text files stay on disk; workflow audit JSON may
+also contain document evidence. The data directory is ignored by Git.
 Tables and lookup indexes are created automatically when the app starts.
 
 The existing endpoints retain their response shapes. A new process can
 assess a previously submitted claim and retrieve its review history.
-The React dashboard and claim history currently use browser localStorage,
-so they do **not** yet synchronize across users or devices; this backend
-change does not implement authentication or frontend migration.
+Signed-in dashboard and history read user-scoped records from SQLite through
+the API. Guest history still uses browser localStorage.
 
 FastAPI backend for claim intake. This phase implements **only** the API
 boundary described in `PROJECT CONTEXT.md` and `CONTRACTS.md`: claim metadata

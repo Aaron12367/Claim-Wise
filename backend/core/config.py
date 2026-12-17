@@ -42,6 +42,7 @@ class Settings(BaseSettings):
         default_factory=lambda: [
             "http://localhost:3000",
             "http://localhost:5173",
+            "http://127.0.0.1:5173",
         ]
     )
     cors_allow_methods: list[str] = Field(default_factory=lambda: ["*"])
@@ -73,6 +74,9 @@ class Settings(BaseSettings):
     human_review_store_path: str = "orchestration/data/human_reviews.jsonl"
     database_path: str = "data/claim_fighter.db"
     uploads_dir: str = "data/uploads"
+    google_client_id: str = ""
+    session_cookie_secure: bool = False  # Set true behind HTTPS in production.
+    session_days: int = Field(default=7, ge=1, le=30)
 
     @field_validator("api_v1_prefix")
     @classmethod

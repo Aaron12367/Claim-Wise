@@ -124,6 +124,7 @@ class ClaimService:
         self,
         claim: ClaimCreate,
         documents: Sequence[UploadedDocument],
+        user_id: str | None = None,
     ) -> ClaimRecord:
         """Validate documents, create a claim record, and store it.
 
@@ -143,6 +144,7 @@ class ClaimService:
             submitted_at=datetime.now(timezone.utc),
             processing_status=ProcessingStatus.RECEIVED,
             extracted_document_text=extracted_text,
+            user_id=user_id,
         )
         if hasattr(self._repository, "add_claim"):
             self._repository.add_claim(record, tuple(documents))

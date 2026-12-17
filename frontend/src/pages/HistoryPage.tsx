@@ -8,6 +8,7 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { PageHeader } from "../components/ui/PageHeader";
 import { StatCard } from "../components/ui/StatCard";
 import { useClaimHistory } from "../context/ClaimHistoryContext";
+import { useAuth } from "../context/AuthContext";
 import {
   AlertTriangleIcon,
   CheckCircleIcon,
@@ -27,7 +28,8 @@ type Filter =
   | "AWAITING";
 
 export function HistoryPage() {
-  const { claims } = useClaimHistory();
+  const { claims, loading } = useClaimHistory();
+  const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
 
@@ -144,8 +146,8 @@ export function HistoryPage() {
       </section>
 
       <Alert tone="info" title="History view">
-        This view shows claims reviewed in this browser. Claims filed from another
-        device or browser may not appear here.
+        {user ? "This view shows claims saved under your signed-in account." :
+          "Guest history shows claims submitted in this browser. Sign in to save new claims under your account."}
       </Alert>
 
       <Card padded={false} className="history-card">
@@ -182,9 +184,9 @@ export function HistoryPage() {
           </div>
         </div>
 
-        {claims.length === 0 ? (
+        {loading ? <p role="status">Loading your saved history…</p> : claims.length === 0 ? (
           <EmptyState
-            title="No claims in this browser"
+            title={user ? "No claims in your account" : "No claims in this browser"}
             description="Submit a claim to populate the history."
             action={
               <Link className="button button--primary" to="/claims/new">
