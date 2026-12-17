@@ -208,15 +208,15 @@ code {
 .field { margin-bottom:16px; }
 .field__label { display:block; font-family:var(--font-mono); font-size:0.72rem; font-weight:500; color:var(--ink-primary); margin-bottom:8px; letter-spacing:0.03em; text-transform:uppercase; }
 .field__label span { font-weight:400; color:var(--ink-muted); margin-left:6px; text-transform:none; letter-spacing:0; }
-.field__input, .field select, .field textarea, .form select, .form textarea {
-  width:100%; border:1px solid #C9C3B6; border-bottom-color:#AFA99C; border-radius:2px;
+.field__input, .field input, .field select, .field textarea, .form select, .form textarea {
+  width:100%; min-height:44px; box-sizing:border-box; border:1px solid #C9C3B6; border-bottom-color:#AFA99C; border-radius:2px;
   background:var(--bg-card); color:var(--ink-primary); font:inherit; font-size:0.95rem; padding:10px 12px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .field textarea, .form textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
-.field__input::placeholder { color:#9A968F; }
-.field__input:focus { border-color:var(--accent-brass); outline:none; box-shadow: 0 0 0 3px rgba(156,120,64,0.10); }
-.field__input[aria-invalid="true"] { border-color:var(--accent-vermilion); }
+.field__input::placeholder, .field input::placeholder { color:#9A968F; }
+.field__input:focus, .field input:focus, .field select:focus, .field textarea:focus { border-color:var(--accent-brass); outline:none; box-shadow: 0 0 0 3px rgba(156,120,64,0.10); }
+.field__input[aria-invalid="true"], .field input[aria-invalid="true"], .field select[aria-invalid="true"] { border-color:var(--accent-vermilion); }
 .field__error { font-size:0.78rem; color:var(--accent-vermilion); margin-top:6px; }
 .field__hint { font-size:0.76rem; color:var(--ink-muted); margin-top:6px; line-height:1.5; }
 .input-affix { display:flex; align-items:stretch; border:1px solid #C9C3B6; border-bottom-color:#AFA99C; border-radius:2px; background:var(--bg-card); overflow:hidden; }

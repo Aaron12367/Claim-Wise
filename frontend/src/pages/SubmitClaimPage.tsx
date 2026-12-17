@@ -259,7 +259,7 @@ export function SubmitClaimPage() {
                 hint="Positive amount, max 2 decimals."
               >
                 <div className="input-affix">
-                  <span className="input-affix__prefix">â‚¹</span>
+                  <span className="input-affix__prefix">₹</span>
                   <input
                     id="claim-amount"
                     inputMode="decimal"
