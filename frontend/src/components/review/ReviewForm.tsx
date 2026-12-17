@@ -146,9 +146,6 @@ export function ReviewForm({ claimId, systemVerdict, onRecorded }: ReviewFormPro
         <Button type="submit" loading={submitting}>
           Record review
         </Button>
-        <span className="muted">
-          Agreement is stored as a +1/−1 reward for the retrieval strategy only; it does not change this verdict.
-        </span>
       </div>
     </form>
   );

@@ -149,7 +149,6 @@ export function ResultsPage() {
               <div>
                 <p className="verdict-banner__label">Final verdict</p>
                 <p className="verdict-banner__title">{verdictLabel(decision.verdict)}</p>
-                <code className="verdict-banner__code">{decision.verdict}</code>
               </div>
               <span className="verdict-banner__seal" aria-hidden="true">
                 <ShieldIcon />
@@ -180,10 +179,7 @@ export function ResultsPage() {
             </Alert>
           ) : null}
           {claim.assessmentError ? (
-            <Alert
-              tone="warning"
-              title={`Assessment error${claim.assessmentError.code ? ` (${claim.assessmentError.code})` : ""}`}
-            >
+            <Alert tone="warning" title="Assessment error">
               <p>{claim.assessmentError.message}</p>
               <p className="muted">
                 No verdict or score is shown because none was returned.
@@ -217,19 +213,19 @@ export function ResultsPage() {
 
         <dl className="meta-grid">
           <div>
-            <dt>claim_amount</dt>
+            <dt>Claim amount</dt>
             <dd className="mono">{formatAmount(claim.claim.claim_amount)}</dd>
           </div>
           <div>
-            <dt>diagnosis_code</dt>
+            <dt>Diagnosis code</dt>
             <dd className="mono">{claim.claim.diagnosis_code}</dd>
           </div>
           <div>
-            <dt>policy_id</dt>
+            <dt>Policy ID</dt>
             <dd className="mono">{claim.claim.policy_id}</dd>
           </div>
           <div>
-            <dt>processing_status</dt>
+            <dt>Status</dt>
             <dd className="mono">{claim.claim.processing_status}</dd>
           </div>
         </dl>
@@ -237,7 +233,7 @@ export function ResultsPage() {
 
 
         <div className="subsection">
-          <h3 className="subsection__title">supporting_documents</h3>
+          <h3 className="subsection__title">Supporting documents</h3>
           <DocumentList documents={claim.claim.supporting_documents} />
         </div>
       </Card>

@@ -105,7 +105,7 @@ export function HistoryPage() {
           compact
           label="Approved"
           value={counts.approved}
-          hint="Verdict APPROVE"
+          hint="Approved claims"
           icon={<CheckCircleIcon />}
           tone="approve"
         />

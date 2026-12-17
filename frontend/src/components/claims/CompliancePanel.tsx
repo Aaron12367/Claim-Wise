@@ -85,17 +85,8 @@ export function CompliancePanel({ compliance }: { compliance: ComplianceResult |
           {chunks.map((chunk) => (
             <li key={chunk.chunk_id} className="citation-block">
               <div className="citation-block__header">
-                <div className="citation-block__ids">
-                  <code className="citation-id">{chunk.chunk_id}</code>
-                  {chunk.doc_id ? (
-                    <code className="citation-doc-id">{chunk.doc_id}</code>
-                  ) : null}
-                  <span className="citation-title">
-                    {chunk.document_title || chunk.source}
-                  </span>
-                </div>
-                <span className="citation-score">
-                  match {Number(chunk.score).toFixed(4)}
+                <span className="citation-title">
+                  {chunk.document_title || chunk.source}
                 </span>
               </div>
 

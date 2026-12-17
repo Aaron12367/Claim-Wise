@@ -236,7 +236,7 @@ export function SubmitClaimPage() {
         <Alert
           tone="error"
           title={
-            submitError.code ? `Submission failed (${submitError.code})` : "Submission failed"
+            "Submission failed"
           }
         >
           {submitError.message}

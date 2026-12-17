@@ -95,7 +95,6 @@ export function ReviewPage() {
             <p className="review-headline__label">System verdict under review</p>
             <div className="review-system">
               <VerdictBadge verdict={claim.decision.verdict} size="large" />
-              <code className="review-system__code">{claim.decision.verdict}</code>
             </div>
             <p className="review-system__reasoning">
               {userFacingReasoning(claim.decision.reasoning, claim.decision.verdict)}
@@ -120,7 +119,7 @@ export function ReviewPage() {
         <Card className="review-layout__main">
           <CardHeader
             title="Submit reviewer feedback"
-            description="Your decision is recorded for audit tracking. Agreement gives a bounded reward to the retrieval strategy only; it does not retrain models or change verdicts."
+            description="Your decision is recorded for audit tracking."
           />
           <ReviewForm
             claimId={claim.claim.claim_id}

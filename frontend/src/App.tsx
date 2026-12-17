@@ -9,7 +9,6 @@ import {
 import { AppShell } from "./components/layout/AppShell";
 import { ClaimHistoryProvider } from "./context/ClaimHistoryContext";
 import { ThemeProvider } from "./context/ThemeContext";
-import { AnalysisPage } from "./pages/AnalysisPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -37,8 +36,6 @@ export function App() {
             <Routes>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/claims/new" element={<SubmitClaimPage />} />
-              <Route path="/analysis" element={<AnalysisPage />} />
-              <Route path="/claims/:claimId/analysis" element={<AnalysisPage />} />
               <Route path="/decision" element={<ResultsPage />} />
               <Route path="/claims/:claimId" element={<ResultsPage />} />
               <Route path="/claims/:claimId/review" element={<ReviewPage />} />

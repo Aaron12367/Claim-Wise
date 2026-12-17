@@ -67,7 +67,7 @@ describe("ResultsPage", () => {
     renderResults();
 
     expect(screen.getAllByText("Escalate for appeal").length).toBeGreaterThan(0);
-    expect(screen.getByText("ESCALATE_FOR_APPEAL")).toBeInTheDocument();
+    expect(screen.queryByText("ESCALATE_FOR_APPEAL")).not.toBeInTheDocument();
     expect(screen.getByText(/claim is escalated for human review/i)).toBeInTheDocument();
     expect(screen.queryByText(/model outputs do not satisfy/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Naive Bayes|risk_score/i)).not.toBeInTheDocument();
@@ -75,7 +75,7 @@ describe("ResultsPage", () => {
       screen.getByText(/IRDAI Master Circular on Health Insurance Business/),
     ).toBeInTheDocument();
     expect(screen.getByText(/p\. 12/)).toBeInTheDocument();
-    expect(screen.getByText(/irdai:12:0/)).toBeInTheDocument();
+    expect(screen.queryByText(/irdai:12:0/)).not.toBeInTheDocument();
     expect(screen.getByText(/Illustrative retrieved passage/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /view ai analysis/i })).not.toBeInTheDocument();
     expect(screen.queryByText("Workflow stages")).not.toBeInTheDocument();
@@ -149,7 +149,8 @@ describe("ResultsPage", () => {
     await user.click(screen.getByRole("button", { name: /retry assessment/i }));
 
     expect(await screen.findByText("Final verdict")).toBeInTheDocument();
-    expect(screen.getByText("APPROVE")).toBeInTheDocument();
+    expect(screen.getAllByText("Approved").length).toBeGreaterThan(0);
+    expect(screen.queryByText("APPROVE")).not.toBeInTheDocument();
     expect(assessMock).toHaveBeenCalledWith("claim-test-001", SAMPLE_FEATURES);
   });
 

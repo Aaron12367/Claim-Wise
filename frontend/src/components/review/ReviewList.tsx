@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { describeApiError, listHumanReviews } from "../../lib/api";
-import { formatDateTime } from "../../lib/format";
+import { formatDateTime, verdictLabel } from "../../lib/format";
 import type { HumanReview } from "../../lib/types";
 import { Alert } from "../ui/Alert";
 import { Badge } from "../ui/Badge";
@@ -69,11 +69,8 @@ export function ReviewList({ claimId, refreshKey }: ReviewListProps) {
             <span className="muted">{formatDateTime(review.recorded_at)}</span>
           </div>
           <p className="review-item__meta">
-            AI verdict: <strong>{review.system_verdict}</strong>
+            AI verdict: <strong>{verdictLabel(review.system_verdict)}</strong>
             {review.review_notes ? ` · ${review.review_notes}` : ""}
-          </p>
-          <p className="review-item__meta muted">
-            reward_signal: {review.reward_signal === null ? "not recorded" : review.reward_signal}
           </p>
         </li>
       ))}

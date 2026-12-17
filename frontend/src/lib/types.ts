@@ -175,14 +175,14 @@ export const VERDICT_LABELS: Record<Verdict, string> = {
 };
 
 export const VERDICT_OPTIONS: { value: Verdict; label: string }[] = [
-  { value: "APPROVE", label: "APPROVE — claim approved" },
-  { value: "REJECT", label: "REJECT — claim rejected" },
+  { value: "APPROVE", label: "Claim approved" },
+  { value: "REJECT", label: "Claim rejected" },
   {
     value: "ESCALATE_FOR_APPEAL",
-    label: "ESCALATE_FOR_APPEAL — further review",
+    label: "Further review",
   },
   {
     value: "INSUFFICIENT_INFO",
-    label: "INSUFFICIENT_INFO — more information needed",
+    label: "More information needed",
   },
 ];

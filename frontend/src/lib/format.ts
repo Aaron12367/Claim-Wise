@@ -35,8 +35,7 @@ const TECHNICAL_REASONING =
 
 /**
  * Strip legacy algorithmic/debug sentences from stored decision reasoning so
- * policyholders only see the human conclusion. Model scores remain available
- * on the separate AI Analysis view for reviewers.
+ * policyholders only see the human conclusion. Scores are not shown to users.
  */
 export function userFacingReasoning(
   reasoning: string,

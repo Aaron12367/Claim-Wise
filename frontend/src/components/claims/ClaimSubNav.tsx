@@ -19,14 +19,6 @@ export function ClaimSubNav({ claimId }: ClaimSubNavProps) {
         Decision Report
       </NavLink>
       <NavLink
-        to={`/claims/${encodedId}/analysis`}
-        className={({ isActive }) =>
-          `claim-subnav__link ${isActive ? "is-active" : ""}`.trim()
-        }
-      >
-        AI Analysis
-      </NavLink>
-      <NavLink
         to={`/claims/${encodedId}/review`}
         className={({ isActive }) =>
           `claim-subnav__link ${isActive ? "is-active" : ""}`.trim()

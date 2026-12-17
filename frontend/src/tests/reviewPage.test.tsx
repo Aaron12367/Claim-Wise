@@ -146,7 +146,7 @@ describe("ReviewPage", () => {
 
     expect(await screen.findByText(/Escalation misapplied\./)).toBeInTheDocument();
     expect(screen.getByText("Overturned")).toBeInTheDocument();
-    expect(screen.getByText(/reward_signal: -1/)).toBeInTheDocument();
+    expect(screen.queryByText(/reward_signal/i)).not.toBeInTheDocument();
   });
 
   it("blocks review when the claim has no assessment result", () => {
