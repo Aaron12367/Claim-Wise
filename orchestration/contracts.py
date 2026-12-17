@@ -70,7 +70,6 @@ class ClaimDecision:
         assessment = {
             "initial_classification": naive_bayes.get("classification"),
             "risk_score": _number_or_none(structured.get("risk_score")),
-            "fraud_score": _number_or_none(structured.get("fraud_score")),
             "compliance": state.get("rag_result"),
             "ml_dataset_kind": state.get("ml_dataset_kind"),
         }
@@ -94,7 +93,6 @@ class ClaimDecision:
                     "initial_classification"
                 ),
                 "risk_score": self.assessment.get("risk_score"),
-                "fraud_score": self.assessment.get("fraud_score"),
                 "compliance": self.assessment.get("compliance"),
                 "ml_dataset_kind": self.assessment.get("ml_dataset_kind"),
             },

@@ -89,13 +89,8 @@ def load_dataset(
 
     # Targets must be numeric/finite. Coerce first so malformed values are
     # treated as missing, then drop those rows rather than inventing targets.
-    target_columns = [config.risk_column] + ([config.fraud_column] if config.fraud_column.strip() else [])
-    for column in target_columns:
-        frame[column] = pd.to_numeric(frame[column], errors="coerce")
-    valid = np.isfinite(frame[config.risk_column])
-    if config.fraud_column.strip():
-        valid = valid & np.isfinite(frame[config.fraud_column])
-    frame = frame[valid]
+    frame[config.risk_column] = pd.to_numeric(frame[config.risk_column], errors="coerce")
+    frame = frame[np.isfinite(frame[config.risk_column])]
 
     label_series = frame[config.label_column].astype("object")
     label_series = label_series.map(

@@ -37,7 +37,6 @@ describe("ResultsPage", () => {
       assessment: {
         initial_classification: "LOW_RISK",
         risk_score: 0.45,
-        fraud_score: 0.35,
         compliance: {
           retrieval_status: "completed",
           retrieved_chunks: [

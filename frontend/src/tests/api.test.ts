@@ -69,7 +69,6 @@ describe("API client", () => {
         assessment: {
           initial_classification: null,
           risk_score: null,
-          fraud_score: null,
           compliance: null,
         },
       }),

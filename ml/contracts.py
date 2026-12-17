@@ -48,17 +48,15 @@ class NaiveBayesPrediction:
 
 @dataclass(frozen=True)
 class StructuredAssessment:
-    """Structured risk/fraud output (CONTRACTS.md Section 6.2)."""
+    """Structured risk output (CONTRACTS.md Section 6.2)."""
 
     risk_score: float
-    fraud_score: float | None
     model: str
 
     def to_contract_dict(self) -> dict[str, Any]:
         return {
             "model": self.model,
             "risk_score": self.risk_score,
-            "fraud_score": self.fraud_score,
         }
 
     to_dict = to_contract_dict

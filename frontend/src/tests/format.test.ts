@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 
 import { reasoningPoints, userFacingReasoning } from "../lib/format";
 
@@ -6,7 +6,7 @@ describe("userFacingReasoning", () => {
   it("strips legacy algorithmic sentences and keeps the human conclusion", () => {
     const legacy =
       "ESCALATE_FOR_APPEAL: Naive Bayes classification=HIGH_RISK confidence=0.5094; " +
-      "decision_tree risk_score=0.1727 fraud_score=0.0969. " +
+      "decision_tree risk_score=0.1727. " +
       "The routing stage required a compliance check (First-pass classification 'HIGH_RISK' is not one of the configured confident-approval labels; the claim is flagged.). " +
       "Retrieved evidence: retrieval_status=completed, compliance_status=REQUIRES_REVIEW, sources: Master Circular on Health Insurance Business. " +
       "The model outputs do not satisfy the configured rejection policy, and the retrieved material does not by itself establish compliance or non-compliance. " +
@@ -27,7 +27,7 @@ describe("userFacingReasoning", () => {
   it("extracts structured points without source-list fragments", () => {
     const legacy =
       "ESCALATE_FOR_APPEAL: Naive Bayes classification=HIGH_RISK confidence=0.5094; " +
-      "decision_tree risk_score=0.1727 fraud_score=0.0969. " +
+      "decision_tree risk_score=0.1727. " +
       "The routing stage required a compliance check (First-pass classification 'HIGH_RISK' is not one of the configured confident-approval labels; the claim is flagged.). " +
       "Retrieved evidence: retrieval_status=completed, compliance_status=REQUIRES_REVIEW, sources: Master Circular on Health Insurance Business (IRDAI/HLT/CIR/PRO/84/5/2024) (p. 21, Chapter I: General Information for the Policy Holder/Prospect/Customer); Master Circular on Health Insurance Business (IRDAI/HLT/CIR/PRO/84/5/2024) (p. 24, Chapter I: General Information for the Policy Holder/Prospect/Customer). " +
       "The model outputs do not satisfy the configured rejection policy, and the retrieved material does not by itself establish compliance or non-compliance. " +
@@ -55,7 +55,7 @@ describe("userFacingReasoning", () => {
   it("falls back to a plain conclusion when everything is technical", () => {
     expect(
       userFacingReasoning(
-        "APPROVE: Naive Bayes classification=LOW_RISK confidence=0.9500; decision_tree risk_score=0.1000 fraud_score=0.0500.",
+        "APPROVE: Naive Bayes classification=LOW_RISK confidence=0.9500; decision_tree risk_score=0.1000.",
         "APPROVE",
       ),
     ).toBe("The claim was approved. See the citations and next steps below.");

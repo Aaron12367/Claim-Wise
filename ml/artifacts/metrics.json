@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T11:40:57.772418+00:00",
+  "generated_at": "2026-12-17T13:32:38.381271+00:00",
   "dataset": {
     "path": "ml\\data\\insurance_ml_training.csv",
     "kind": "real",
@@ -30,7 +30,7 @@
     "sha256": "9c1a97504684253111dbaa3e67d54ca58d062ec2e8bb82870da6b698964e1cda",
     "synthetic_rows": 0,
     "label_definition": "high_cost_risk when charges >= median(charges) of real dataset; else standard_cost_risk. Derived deterministically from real charges.",
-    "note": "Real health-insurance cost dataset. Risk score is normalized real charges (charges/max). No claim-level fraud label exists; fraud_score is null. Not an Indian claim-fraud model."
+    "note": "Real health-insurance cost dataset. Risk score is normalized real charges (charges/max). No real fraud label exists in source data. Not an Indian claim-fraud model."
   },
   "split": {
     "n_train": 1070,
@@ -124,8 +124,7 @@
         "target_max": 0.760816,
         "prediction_min": 0.017813,
         "prediction_max": 0.763293
-      },
-      "fraud": null
+      }
     }
   },
   "library_versions": {

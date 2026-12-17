@@ -51,11 +51,10 @@ export function makeDecision(overrides: Partial<ClaimDecision> = {}): ClaimDecis
     claim_id: "claim-test-001",
     verdict: "APPROVE",
     reasoning:
-      "APPROVE: Naive Bayes classification=LOW_RISK confidence=0.9500; decision_tree risk_score=0.1000 fraud_score=0.0500.",
+      "APPROVE: Naive Bayes classification=LOW_RISK confidence=0.9500; decision_tree risk_score=0.1000.",
     assessment: {
       initial_classification: "LOW_RISK",
       risk_score: 0.1,
-      fraud_score: 0.05,
       compliance: null,
     },
     ...overrides,

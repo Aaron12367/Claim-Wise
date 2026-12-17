@@ -70,7 +70,6 @@ def test_submit_valid_claim_returns_record_without_fake_assessment(client):
     assert data["assessment"] == {
         "initial_classification": None,
         "risk_score": None,
-        "fraud_score": None,
         "compliance": None,
     }
 

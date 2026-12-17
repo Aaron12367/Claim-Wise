@@ -1,4 +1,4 @@
-"""Policy validation and routing-condition tests."""
+﻿"""Policy validation and routing-condition tests."""
 
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ def _structured(risk: float = 0.10, fraud: float = 0.05) -> dict:
     return {
         "model": "decision_tree",
         "risk_score": risk,
-        "fraud_score": fraud,
     }
 
 
@@ -48,7 +47,7 @@ def test_default_policy_has_no_thresholds():
     assert policy.rejection_labels == frozenset()
     assert policy.min_classification_confidence is None
     assert policy.max_risk_score_for_approval is None
-    assert policy.max_fraud_score_for_approval is None
+    assert policy.max_risk_score_for_approval is None
     assert policy.is_approval_configured is False
     assert policy.is_rejection_configured is False
 
@@ -91,23 +90,18 @@ def test_confident_claim_skips_rag(workflow_policy):
     [
         (
             _nb("HIGH_RISK", 0.95),
-            _structured(0.10, 0.05),
+            _structured(0.10),
             "not one of the configured confident-approval labels",
         ),
         (
             _nb("LOW_RISK", 0.50),
-            _structured(0.10, 0.05),
+            _structured(0.10),
             "below the configured minimum",
         ),
         (
             _nb("LOW_RISK", 0.95),
-            _structured(0.50, 0.05),
+            _structured(0.50),
             "Risk score",
-        ),
-        (
-            _nb("LOW_RISK", 0.95),
-            _structured(0.10, 0.50),
-            "Fraud score",
         ),
     ],
 )

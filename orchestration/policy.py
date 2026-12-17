@@ -30,12 +30,10 @@ from orchestration.state import VALIDATION_VALID
 _APPROVAL_THRESHOLD_FIELDS = (
     "min_classification_confidence",
     "max_risk_score_for_approval",
-    "max_fraud_score_for_approval",
 )
 _REJECTION_THRESHOLD_FIELDS = (
     "min_rejection_confidence",
     "min_risk_score_for_rejection",
-    "min_fraud_score_for_rejection",
 )
 _STRUCTURED_FEATURES = ("network_status", "claim_history", "policy_tenure")
 
@@ -135,10 +133,8 @@ class WorkflowPolicy:
     rejection_labels: frozenset[str] = frozenset()
     min_classification_confidence: float | None = None
     max_risk_score_for_approval: float | None = None
-    max_fraud_score_for_approval: float | None = None
     min_rejection_confidence: float | None = None
     min_risk_score_for_rejection: float | None = None
-    min_fraud_score_for_rejection: float | None = None
 
     def __post_init__(self) -> None:
         approval = frozenset(
@@ -160,11 +156,9 @@ class WorkflowPolicy:
         for name in (
             "min_classification_confidence",
             "max_risk_score_for_approval",
-            "max_fraud_score_for_approval",
-            "min_rejection_confidence",
+                    "min_rejection_confidence",
             "min_risk_score_for_rejection",
-            "min_fraud_score_for_rejection",
-        ):
+                ):
             value = getattr(self, name)
             if value is None:
                 continue
@@ -202,11 +196,9 @@ class WorkflowPolicy:
             "rejection_labels",
             "min_classification_confidence",
             "max_risk_score_for_approval",
-            "max_fraud_score_for_approval",
-            "min_rejection_confidence",
+                    "min_rejection_confidence",
             "min_risk_score_for_rejection",
-            "min_fraud_score_for_rejection",
-        }
+                }
         unknown = set(payload) - allowed
         if unknown:
             raise ValueError(f"Unknown workflow policy field(s): {sorted(unknown)}")
@@ -244,15 +236,9 @@ class WorkflowPolicy:
             max_risk_score_for_approval=optional_number(
                 "max_risk_score_for_approval"
             ),
-            max_fraud_score_for_approval=optional_number(
-                "max_fraud_score_for_approval"
-            ),
             min_rejection_confidence=optional_number("min_rejection_confidence"),
             min_risk_score_for_rejection=optional_number(
                 "min_risk_score_for_rejection"
-            ),
-            min_fraud_score_for_rejection=optional_number(
-                "min_fraud_score_for_rejection"
             ),
         )
 
@@ -268,10 +254,8 @@ class WorkflowPolicy:
             "rejection_labels": sorted(self.rejection_labels),
             "min_classification_confidence": self.min_classification_confidence,
             "max_risk_score_for_approval": self.max_risk_score_for_approval,
-            "max_fraud_score_for_approval": self.max_fraud_score_for_approval,
             "min_rejection_confidence": self.min_rejection_confidence,
             "min_risk_score_for_rejection": self.min_risk_score_for_rejection,
-            "min_fraud_score_for_rejection": self.min_fraud_score_for_rejection,
         }
 
     def evaluate_routing(
@@ -328,9 +312,7 @@ class WorkflowPolicy:
         classification = _non_empty_string(naive_bayes_result.get("classification"))
         confidence = _number(naive_bayes_result.get("confidence"))
         risk_score = _number(structured_model_result.get("risk_score"))
-        fraud_score = _number(structured_model_result.get("fraud_score"))
-
-        if None in (classification, confidence, risk_score, fraud_score):
+        if None in (classification, confidence, risk_score):
             return RoutingDecision(
                 rag_required=True,
                 reason=(
@@ -342,7 +324,6 @@ class WorkflowPolicy:
         assert classification is not None
         assert confidence is not None
         assert risk_score is not None
-        assert fraud_score is not None
 
         if classification not in self.approval_labels:
             return RoutingDecision(
@@ -371,21 +352,12 @@ class WorkflowPolicy:
                 ),
             )
 
-        if fraud_score > float(self.max_fraud_score_for_approval):
-            return RoutingDecision(
-                rag_required=True,
-                reason=(
-                    f"Fraud score {fraud_score:.4f} exceeds the configured approval "
-                    f"maximum {float(self.max_fraud_score_for_approval):.4f}."
-                ),
-            )
-
         return RoutingDecision(
             rag_required=False,
             reason=(
                 "Confident approval: classification "
                 f"'{classification}' with confidence {confidence:.4f}, risk "
-                f"{risk_score:.4f}, and fraud {fraud_score:.4f} all satisfy the "
+                f"{risk_score:.4f} satisfies the "
                 "configured approval policy. The compliance stage is skipped."
             ),
         )
@@ -441,10 +413,9 @@ class WorkflowPolicy:
         classification = _non_empty_string(naive_bayes.get("classification"))
         confidence = _number(naive_bayes.get("confidence"))
         risk_score = _number(structured.get("risk_score"))
-        fraud_score = _number(structured.get("fraud_score"))
         structured_model = _non_empty_string(structured.get("model")) or "structured_model"
 
-        if None in (classification, confidence, risk_score, fraud_score):
+        if None in (classification, confidence, risk_score):
             return FinalDecision(
                 verdict=VERDICT_ESCALATE,
                 reasoning=(
@@ -457,17 +428,16 @@ class WorkflowPolicy:
         assert classification is not None
         assert confidence is not None
         assert risk_score is not None
-        assert fraud_score is not None
 
         model_summary = (
             f"Naive Bayes classification={classification} "
             f"confidence={confidence:.4f}; {structured_model} "
-            f"risk_score={risk_score:.4f} fraud_score={fraud_score:.4f}."
+            f"risk_score={risk_score:.4f}."
         )
 
         if rag_required is False:
             if not self._is_confident_approval(
-                classification, confidence, risk_score, fraud_score
+                classification, confidence, risk_score
             ):
                 return FinalDecision(
                     verdict=VERDICT_ESCALATE,
@@ -531,7 +501,7 @@ class WorkflowPolicy:
         citations = _format_citations(rag_result)
 
         if self._is_confident_rejection(
-            classification, confidence, risk_score, fraud_score
+            classification, confidence, risk_score
         ):
             return FinalDecision(
                 verdict=VERDICT_REJECT,
@@ -565,7 +535,6 @@ class WorkflowPolicy:
         classification: str,
         confidence: float,
         risk_score: float,
-        fraud_score: float,
     ) -> bool:
         if not self.is_approval_configured:
             return False
@@ -573,7 +542,6 @@ class WorkflowPolicy:
             classification in self.approval_labels
             and confidence >= float(self.min_classification_confidence)
             and risk_score <= float(self.max_risk_score_for_approval)
-            and fraud_score <= float(self.max_fraud_score_for_approval)
         )
 
     def _is_confident_rejection(
@@ -581,7 +549,6 @@ class WorkflowPolicy:
         classification: str,
         confidence: float,
         risk_score: float,
-        fraud_score: float,
     ) -> bool:
         if not self.is_rejection_configured:
             return False
@@ -589,7 +556,6 @@ class WorkflowPolicy:
             classification in self.rejection_labels
             and confidence >= float(self.min_rejection_confidence)
             and risk_score >= float(self.min_risk_score_for_rejection)
-            and fraud_score >= float(self.min_fraud_score_for_rejection)
         )
 
 

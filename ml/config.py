@@ -28,7 +28,6 @@ class DatasetConfig:
     )
     categorical_features: tuple[str, ...] = ("network_status",)
     risk_column: str = "risk_score"
-    fraud_column: str = "fraud_score"  # set to "" when no real fraud label exists
 
     def __post_init__(self) -> None:
         if not self.text_columns:
@@ -57,8 +56,6 @@ class DatasetConfig:
             + list(self.categorical_features)
             + [self.risk_column]
         )
-        if self.fraud_column.strip():
-            columns.append(self.fraud_column)
         return tuple(dict.fromkeys(columns))
 
     def to_dict(self) -> dict[str, Any]:
@@ -68,7 +65,6 @@ class DatasetConfig:
             "numeric_features": list(self.numeric_features),
             "categorical_features": list(self.categorical_features),
             "risk_column": self.risk_column,
-            "fraud_column": self.fraud_column,
         }
 
 

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * API types mirroring CONTRACTS.md and the implemented FastAPI schemas.
  * These are read-only views of backend responses; the frontend never
  * computes or fabricates scores or verdicts.
@@ -105,7 +105,6 @@ export interface ComplianceResult {
 export interface ClaimAssessment {
   initial_classification: string | null;
   risk_score: number | null;
-  fraud_score: number | null;
   compliance: ComplianceResult | null;
   ml_dataset_kind?: string | null;
 }

@@ -1,4 +1,4 @@
-"""Structured risk/fraud model tests."""
+﻿"""Structured risk model tests."""
 
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ def _fitted_model(synthetic_df, model_type="decision_tree"):
     ).fit(
         synthetic_df,
         synthetic_df["risk_score"],
-        synthetic_df["fraud_score"],
     )
 
 
@@ -39,14 +38,8 @@ def test_decision_tree_predicts_scores_on_training_scale(synthetic_df):
 
     assert prediction.model == "decision_tree"
     assert math.isfinite(prediction.risk_score)
-    assert math.isfinite(prediction.fraud_score)
     assert 0.0 <= prediction.risk_score <= 1.0
-    assert 0.0 <= prediction.fraud_score <= 1.0
-    assert set(prediction.to_contract_dict()) == {
-        "model",
-        "risk_score",
-        "fraud_score",
-    }
+    assert set(prediction.to_contract_dict()) == {"model", "risk_score"}
 
 
 def test_decision_tree_handles_missing_and_unknown_values(synthetic_df):
@@ -62,7 +55,6 @@ def test_decision_tree_handles_missing_and_unknown_values(synthetic_df):
     )
 
     assert math.isfinite(prediction.risk_score)
-    assert math.isfinite(prediction.fraud_score)
 
 
 def test_structured_evaluation_metrics(synthetic_df):
@@ -71,11 +63,10 @@ def test_structured_evaluation_metrics(synthetic_df):
     metrics = model.evaluate(
         synthetic_df,
         synthetic_df["risk_score"],
-        synthetic_df["fraud_score"],
     )
 
-    assert set(metrics) == {"risk", "fraud"}
-    for target in ("risk", "fraud"):
+    assert set(metrics) == {"risk"}
+    for target in ("risk",):
         assert metrics[target]["n_samples"] == len(synthetic_df)
         assert metrics[target]["mae"] >= 0
         assert metrics[target]["rmse"] >= 0
@@ -114,4 +105,3 @@ def test_xgboost_backend_when_available(synthetic_df):
 
     assert prediction.model == "xgboost"
     assert math.isfinite(prediction.risk_score)
-    assert math.isfinite(prediction.fraud_score)

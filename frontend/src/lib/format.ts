@@ -31,7 +31,7 @@ export function formatAmount(value: number | string): string {
 }
 
 const TECHNICAL_REASONING =
-  /naive bayes|decision_tree|xgboost|risk_score|fraud_score|classification=|confidence=|retrieval_status|compliance_status|routing stage|model outputs|configured (?:rejection|approval) policy|confident-approval labels|first-pass/i;
+  /naive bayes|decision_tree|xgboost|risk_score|classification=|confidence=|retrieval_status|compliance_status|routing stage|model outputs|configured (?:rejection|approval) policy|confident-approval labels|first-pass/i;
 
 /**
  * Strip legacy algorithmic/debug sentences from stored decision reasoning so

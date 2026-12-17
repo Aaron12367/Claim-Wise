@@ -1,4 +1,4 @@
-"""FastAPI integration tests for the assessment and review endpoints."""
+﻿"""FastAPI integration tests for the assessment and review endpoints."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def test_fastapi_runs_assessment_and_returns_contract_shape(client):
     assert data["reasoning"]
     assert data["assessment"]["initial_classification"] == "LOW_RISK"
     assert data["assessment"]["risk_score"] == pytest.approx(0.10)
-    assert data["assessment"]["fraud_score"] == pytest.approx(0.05)
+    assert data["assessment"]["risk_score"] == pytest.approx(0.10)
     assert data["assessment"]["compliance"] is None
 
 

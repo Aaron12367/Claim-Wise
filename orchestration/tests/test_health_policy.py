@@ -1,4 +1,4 @@
-"""Evidence-first Indian health rejection policy tests."""
+﻿"""Evidence-first Indian health rejection policy tests."""
 
 from __future__ import annotations
 
@@ -102,7 +102,7 @@ def test_missing_documents_escalates_with_real_source_evidence():
     assert decision.verdict == "ESCALATE_FOR_APPEAL"
     assert "PDF page 99" in decision.reasoning
     assert decision.assessment["risk_score"] is None
-    assert decision.assessment["fraud_score"] is None
+    assert "fraud_score" not in decision.assessment
 
 
 def test_non_disclosure_requires_moratorium_facts():

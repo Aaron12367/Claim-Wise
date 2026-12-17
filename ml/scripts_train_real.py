@@ -13,7 +13,6 @@ art = train_from_csv(
         numeric_features=('age', 'bmi', 'children', 'charges'),
         categorical_features=('sex', 'smoker', 'region'),
         risk_column='risk_score',
-        fraud_column='',
     ),
     training_config=TrainingConfig(test_size=0.2, random_state=42, structured_model='decision_tree'),
     dataset_kind='real',
@@ -26,7 +25,7 @@ art = train_from_csv(
         'sha256': hashlib.sha256(Path('ml/data/insurance_ml_training.csv').read_bytes()).hexdigest(),
         'synthetic_rows': 0,
         'label_definition': 'high_cost_risk when charges >= median(charges) of real dataset; else standard_cost_risk. Derived deterministically from real charges.',
-        'note': 'Real health-insurance cost dataset. Risk score is normalized real charges (charges/max). No claim-level fraud label exists; fraud_score is null. Not an Indian claim-fraud model.',
+        'note': 'Real health-insurance cost dataset. Risk score is normalized real charges (charges/max). No real fraud label exists in source data. Not an Indian claim-fraud model.',
     },
 )
 print(json.dumps(art.metrics, indent=2))

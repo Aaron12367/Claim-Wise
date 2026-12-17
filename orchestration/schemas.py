@@ -57,7 +57,6 @@ class ClaimAssessmentData(BaseModel):
 
     initial_classification: str | None = None
     risk_score: float | None = None
-    fraud_score: float | None = None
     compliance: dict[str, Any] | None = None
     ml_dataset_kind: str | None = None
 

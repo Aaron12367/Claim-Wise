@@ -94,10 +94,6 @@ class ClaimAssessment(BaseModel):
         default=None,
         description="Structured risk score, when its scale is defined.",
     )
-    fraud_score: float | None = Field(
-        default=None,
-        description="Fraud-related score, when its scale is defined.",
-    )
     compliance: dict[str, Any] | None = Field(
         default=None,
         description="RAG compliance assessment, when it was actually performed.",
@@ -128,7 +124,6 @@ class ClaimSubmissionData(BaseModel):
                 "assessment": {
                     "initial_classification": None,
                     "risk_score": None,
-                    "fraud_score": None,
                     "compliance": None,
                 },
             }

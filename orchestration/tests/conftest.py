@@ -1,4 +1,4 @@
-"""Fixtures for orchestration tests.
+﻿"""Fixtures for orchestration tests.
 
 The ML and RAG doubles implement the same ``assess`` methods as the real
 Phase 2/3 components and return the real contract dataclasses. Thresholds in
@@ -59,21 +59,21 @@ class FakeMLAssessor:
                 classification="LOW_RISK", confidence=0.95
             )
             structured = StructuredAssessment(
-                risk_score=0.10, fraud_score=0.05, model="decision_tree"
+                risk_score=0.10,  model="decision_tree"
             )
         elif profile == "flagged":
             naive_bayes = NaiveBayesPrediction(
                 classification="HIGH_RISK", confidence=0.90
             )
             structured = StructuredAssessment(
-                risk_score=0.85, fraud_score=0.80, model="xgboost"
+                risk_score=0.85, model="xgboost"
             )
         else:
             naive_bayes = NaiveBayesPrediction(
                 classification="LOW_RISK", confidence=0.55
             )
             structured = StructuredAssessment(
-                risk_score=0.45, fraud_score=0.35, model="decision_tree"
+                risk_score=0.45, model="decision_tree"
             )
         return ClaimAssessment(naive_bayes=naive_bayes, structured=structured)
 
@@ -145,10 +145,8 @@ def workflow_policy() -> WorkflowPolicy:
         rejection_labels=frozenset({"HIGH_RISK"}),
         min_classification_confidence=0.80,
         max_risk_score_for_approval=0.30,
-        max_fraud_score_for_approval=0.30,
         min_rejection_confidence=0.80,
         min_risk_score_for_rejection=0.70,
-        min_fraud_score_for_rejection=0.70,
     )
 
 

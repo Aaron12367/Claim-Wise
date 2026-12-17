@@ -57,7 +57,6 @@ def evaluate_from_csv(
         + [
             dataset_config.label_column,
             dataset_config.risk_column,
-            dataset_config.fraud_column,
         ]
     )
     missing = sorted(set(required) - set(frame.columns))
@@ -84,7 +83,6 @@ def evaluate_from_csv(
         "structured": pipeline.structured.evaluate(
             frame,
             frame[dataset_config.risk_column],
-            frame[dataset_config.fraud_column],
         ),
         "artifacts": {
             "naive_bayes": str(Path(model_dir) / NAIVE_BAYES_ARTIFACT),
@@ -143,7 +141,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=DatasetConfig.categorical_features,
     )
     parser.add_argument("--risk-column", default=DatasetConfig.risk_column)
-    parser.add_argument("--fraud-column", default=DatasetConfig.fraud_column)
+    # fraud column removed (no real fraud label)
     parser.add_argument(
         "--min-accuracy",
         type=float,
@@ -165,7 +163,6 @@ def main(argv: list[str] | None = None) -> int:
         numeric_features=tuple(args.numeric_features),
         categorical_features=tuple(args.categorical_features),
         risk_column=args.risk_column,
-        fraud_column=args.fraud_column,
     )
 
     try:

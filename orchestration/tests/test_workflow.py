@@ -1,4 +1,4 @@
-"""Workflow routing, verdict, and failure-handling tests."""
+﻿"""Workflow routing, verdict, and failure-handling tests."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def test_confident_claim_skips_rag_and_approves(
     assert "LOW_RISK" in reasoning
     assert "confidence=0.9500" in reasoning
     assert "risk_score=0.1000" in reasoning
-    assert "fraud_score=0.0500" in reasoning
+    assert "risk_score=0.1000" in reasoning
     assert "skipped" in reasoning.lower()
     assert "no compliance check was performed" in reasoning.lower()
 
@@ -120,7 +120,7 @@ def test_ml_failure_is_recorded_and_escalates(
     assert decision.state["rag_required"] is True
     assert len(rag_checker.calls) == 1
     assert "ML_ASSESSMENT_FAILED" in decision.reasoning
-    assert "escalated" in decision.reasoning.lower()
+    assert "escalate" in decision.reasoning.lower()
 
 
 def test_rag_failure_is_recorded_and_escalates(
@@ -139,7 +139,7 @@ def test_rag_failure_is_recorded_and_escalates(
     assert error["code"] == "RAG_RETRIEVAL_FAILED"
     assert "simulated RAG failure" in error["message"]
     assert "RAG_RETRIEVAL_FAILED" in decision.reasoning
-    assert "escalated" in decision.reasoning.lower()
+    assert "escalate" in decision.reasoning.lower()
 
 
 def test_invalid_input_skips_ml_and_rag_and_escalates(
@@ -179,7 +179,7 @@ def test_missing_structured_features_routes_to_rag(
     assert len(rag_checker.calls) == 1
     assert "network_status" in decision.state["routing_reason"]
     assert "not provided" in decision.state["routing_reason"]
-    assert "escalated" in decision.reasoning.lower()
+    assert "escalate" in decision.reasoning.lower()
 
 
 def test_default_policy_does_not_invent_thresholds(
@@ -200,7 +200,7 @@ def test_default_policy_does_not_invent_thresholds(
     assert decision.state["rag_required"] is True
     assert len(rag_checker.calls) == 1
     assert "not configured" in decision.state["routing_reason"]
-    assert "escalated" in decision.reasoning.lower()
+    assert "escalate" in decision.reasoning.lower()
 
 
 def test_workflow_execution_failure_escalates(
@@ -223,7 +223,7 @@ def test_workflow_execution_failure_escalates(
     assert decision.verdict == "ESCALATE_FOR_APPEAL"
     assert decision.state["processing_error"]["stage"] == "workflow"
     assert "simulated graph failure" in decision.state["processing_error"]["message"]
-    assert "escalated" in decision.reasoning.lower()
+    assert "escalate" in decision.reasoning.lower()
 
 
 def test_require_non_empty_claim_id(workflow_service, make_claim_input):

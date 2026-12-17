@@ -1,4 +1,4 @@
-"""End-to-end pipeline tests using clearly labelled synthetic data."""
+﻿"""End-to-end pipeline tests using clearly labelled synthetic data."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def test_train_save_load_and_predict(tmp_path, synthetic_df, dataset_config, tra
         "classification",
         "confidence",
     }
-    assert set(payload["structured"]) == {"model", "risk_score", "fraud_score"}
+    assert set(payload["structured"]) == {"model", "risk_score"}
     assert "verdict" not in payload
 
     workflow_fields = result.to_workflow_state_fields()
@@ -104,7 +104,7 @@ def test_rows_with_missing_targets_are_dropped(
 ):
     frame = synthetic_df.copy()
     frame.loc[0, "risk_score"] = None
-    frame.loc[1, "fraud_score"] = None
+    frame.loc[1, "risk_score"] = None
     frame.loc[2, "initial_label"] = None
     dataset_path = _write_dataset(tmp_path, frame)
 
@@ -146,7 +146,7 @@ def test_evaluate_from_csv_returns_metrics(
     assert metrics["dataset"]["kind"] == "synthetic"
     assert "naive_bayes" in metrics
     assert "risk" in metrics["structured"]
-    assert "fraud" in metrics["structured"]
+    # fraud score removed
     assert "held-out" in metrics["notes"]
     assert "quality_gate" not in metrics
 

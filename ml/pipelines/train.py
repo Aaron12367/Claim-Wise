@@ -94,8 +94,6 @@ def train_from_csv(
         split.test[dataset_config.label_column],
     )
 
-    fraud_train = None if not dataset_config.fraud_column.strip() else split.train[dataset_config.fraud_column]
-    fraud_test = None if not dataset_config.fraud_column.strip() else split.test[dataset_config.fraud_column]
     structured = StructuredScoreModel(
         model_type=training_config.structured_model,
         numeric_features=dataset_config.numeric_features,
@@ -107,17 +105,9 @@ def train_from_csv(
         xgboost_learning_rate=training_config.xgboost_learning_rate,
         xgboost_subsample=training_config.xgboost_subsample,
         xgboost_colsample_bytree=training_config.xgboost_colsample_bytree,
-    ).fit(
-        split.train,
-        split.train[dataset_config.risk_column],
-        fraud_train,
-    )
+    ).fit(split.train, split.train[dataset_config.risk_column])
 
-    structured_metrics = structured.evaluate(
-        split.test,
-        split.test[dataset_config.risk_column],
-        fraud_test,
-    )
+    structured_metrics = structured.evaluate(split.test, split.test[dataset_config.risk_column])
 
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
@@ -247,11 +237,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=DatasetConfig.risk_column,
         help="Risk-score target column",
     )
-    parser.add_argument(
-        "--fraud-column",
-        default=DatasetConfig.fraud_column,
-        help="Fraud-score target column",
-    )
+    # fraud column removed (no real fraud label in current real dataset)
 
     parser.add_argument("--test-size", type=float, default=0.2)
     parser.add_argument("--random-state", type=int, default=42)
@@ -288,7 +274,6 @@ def main(argv: list[str] | None = None) -> int:
         numeric_features=tuple(args.numeric_features),
         categorical_features=tuple(args.categorical_features),
         risk_column=args.risk_column,
-        fraud_column=args.fraud_column,
     )
     training_config = TrainingConfig(
         test_size=args.test_size,
