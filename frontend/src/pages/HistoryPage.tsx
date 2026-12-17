@@ -147,7 +147,7 @@ export function HistoryPage() {
 
       <Alert tone="info" title="History view">
         {user ? "This view shows claims saved under your signed-in account." :
-          "Guest history shows claims submitted in this browser. Sign in to save new claims under your account."}
+          "Guest history is saved only on this device. Sign in to save new claims under your account."}
       </Alert>
 
       <Card padded={false} className="history-card">
@@ -186,7 +186,7 @@ export function HistoryPage() {
 
         {loading ? <p role="status">Loading your saved history…</p> : claims.length === 0 ? (
           <EmptyState
-            title={user ? "No claims in your account" : "No claims in this browser"}
+            title={user ? "No claims in your account" : "No claims yet"}
             description="Submit a claim to populate the history."
             action={
               <Link className="button button--primary" to="/claims/new">

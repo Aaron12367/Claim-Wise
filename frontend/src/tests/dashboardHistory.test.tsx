@@ -68,8 +68,8 @@ describe("HistoryPage", () => {
   it("explains the history view when empty", () => {
     renderRoutes("/history", [{ path: "/history", element: <HistoryPage /> }]);
 
-    expect(screen.getByText("No claims in this browser")).toBeInTheDocument();
-    expect(screen.getByText(/Guest history shows claims submitted in this browser/i)).toBeInTheDocument();
+    expect(screen.getByText("No claims yet")).toBeInTheDocument();
+    expect(screen.getByText(/Guest history is saved only on this device/i)).toBeInTheDocument();
   });
 });
 
