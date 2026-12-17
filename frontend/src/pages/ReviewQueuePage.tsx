@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { VerdictBadge } from "../components/claims/VerdictBadge";
-import { Alert } from "../components/ui/Alert";
 import { Card, CardHeader } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -78,17 +77,7 @@ export function ReviewQueuePage() {
       <PageHeader
         title="Human review"
         description="Confirm or override AI decisions. The original system verdict and reasoning are preserved with every review record."
-        actions={
-          <Link className="button button--secondary" to="/history">
-            View claim history
-          </Link>
-        }
       />
-
-      <Alert tone="info" title="Reviewer guidance">
-        Confirm or override AI-assisted decisions. Each review is recorded with the
-        original verdict and your notes for audit clarity.
-      </Alert>
 
       <section className="stats-strip" aria-label="Review summary">
         <StatCard

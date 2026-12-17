@@ -66,6 +66,9 @@ export function describeApiError(error: unknown): DescribedError {
     let message = error.message;
     if (error.status === 503) {
       message = `${message} The assessment service is not available right now.`;
+    } else if (error.status === 404) {
+      message =
+        "This claim is no longer on the server — it may have been submitted in an earlier session. Please submit it again.";
     } else if (error.status === 0) {
       message = error.message;
     }
