@@ -32,7 +32,7 @@ def test_confirm_records_original_decision_and_is_not_overturned(
     assert record.reviewer_action == "CONFIRM"
     assert record.overturned is False
     assert record.review_notes == "Reviewed the model outputs and evidence."
-    assert record.reward_signal is None
+    assert record.reward_signal == 1.0
     assert record.system_reasoning == decision.reasoning
     assert record.system_assessment == decision.assessment
     assert record.recorded_at
@@ -56,7 +56,7 @@ def test_override_records_overturned_decision(
     assert record.system_verdict == "APPROVE"
     assert record.reviewer_verdict == "ESCALATE_FOR_APPEAL"
     assert record.overturned is True
-    assert record.reward_signal is None
+    assert record.reward_signal == -1.0
     assert decision.verdict == "APPROVE"
 
 
@@ -129,7 +129,7 @@ def test_jsonl_review_store_round_trip(tmp_path):
         overturned=True,
         recorded_at="2026-01-01T00:00:00+00:00",
         review_notes="Needs a second look.",
-        reward_signal=None,
+        reward_signal=-1.0,
         system_reasoning="Original reasoning.",
         system_assessment={"initial_classification": "LOW_RISK"},
     )
@@ -139,7 +139,7 @@ def test_jsonl_review_store_round_trip(tmp_path):
 
     assert len(loaded) == 1
     assert loaded[0].to_dict() == record.to_dict()
-    assert loaded[0].reward_signal is None
+    assert loaded[0].reward_signal == -1.0
     assert loaded[0].overturned is True
 
 
@@ -167,3 +167,4 @@ def test_feedback_summary_counts_confirmations_and_overrides(
         "APPROVE": 1,
         "REJECT": 1,
     }
+    assert summary["mean_reward_signal"] == 0.0

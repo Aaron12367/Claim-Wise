@@ -31,13 +31,15 @@ CORS, structured responses, and centralised error handling. Intake deliberately
 returns `null` assessment fields; it never fabricates a prediction or verdict.
 
 **Assessment:** `POST /api/v1/claims/{claim_id}/assessment` runs the LangGraph
-workflow over Naive Bayes, the structured risk/fraud models, conditional IRDAI
-RAG retrieval, and the decision agent. If model artifacts or the RAG index are
-unavailable, this endpoint returns 503 rather than inventing scores.
+workflow. The default health policy reviews the stated rejection reason against
+retrieved IRDAI passages and returns `INSUFFICIENT_INFO` when the facts or
+evidence do not support a conclusion. ML scores are returned only when a model
+trained on documented Indian health-claim data is configured; otherwise they
+are `null` rather than invented.
 
-**Human review:** reviewer confirmations and overrides are recorded for future
-routing-policy improvement. No RL algorithm or automatic retraining is
-implemented.
+**Human review:** reviewer confirmations and overrides are stored with a
+bounded agreement reward (+1/-1). The reward updates only the retrieval-query
+strategy bandit. It does not retrain models or learn verdicts.
 """
 
 _OPENAPI_TAGS = [

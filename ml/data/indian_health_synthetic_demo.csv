@@ -1,0 +1,401 @@
+claim_text,diagnosis_code,initial_label,claim_amount,network_status,claim_history,policy_tenure,risk_score,fraud_score
+emergency admission complications unusual billing repeated procedure record 32,J45.9,HIGH_RISK,34262.27,out_of_network,3.0,65.0,0.6202335095271445,0.6330299770717019
+outpatient consultation minor diagnosis standard procedure low cost record 30,A01.1,LOW_RISK,35893.21,,0.0,60.0,0.1665857048789301,0.10449779542434333
+multiple claims same diagnosis conflicting documents high amount record 22,K21.9,HIGH_RISK,31318.08,,1.0,10.0,0.525894266873747,0.4022830706253181
+repeat admission high cost duplicate documents out of network prolonged stay record 38,E11.9,HIGH_RISK,12369.37,out_of_network,,74.0,0.3678577619059388,0.5089608274157428
+network hospital pre approved treatment uncomplicated recovery record 12,A01.1,LOW_RISK,7551.06,in_network,1.0,86.0,0.1405068203231183,0.058586983668317494
+emergency admission complications unusual billing repeated procedure record 36,I10,HIGH_RISK,27719.58,out_of_network,1.0,111.0,0.5439794122567387,0.4934875017176507
+repeat admission high cost duplicate documents out of network prolonged stay record 22,I10,HIGH_RISK,20754.6,out_of_network,2.0,111.0,0.4960428632727341,0.5041214328690328
+repeat admission high cost duplicate documents out of network prolonged stay record 27,K21.9,HIGH_RISK,34636.46,out_of_network,3.0,59.0,0.560663718171122,0.5592045752862045
+outpatient consultation minor diagnosis standard procedure low cost record 33,E11.9,LOW_RISK,39579.81,in_network,2.0,115.0,0.25796593926268885,0.2214248417288317
+network hospital pre approved treatment uncomplicated recovery record 1,J45.9,LOW_RISK,,in_network,0.0,63.0,0.19449819661093398,0.04197472406097273
+network hospital pre approved treatment uncomplicated recovery record 26,J45.9,LOW_RISK,40866.8,in_network,2.0,77.0,0.275352762287375,0.17201713910995328
+repeat admission high cost duplicate documents out of network prolonged stay record 21,I10,HIGH_RISK,30517.83,out_of_network,0.0,72.0,0.43766285176307024,0.4939911828563092
+network hospital pre approved treatment uncomplicated recovery record 21,I10,LOW_RISK,36009.41,in_network,3.0,119.0,0.2776324350319676,0.18866862674595888
+emergency admission complications unusual billing repeated procedure record 11,A01.1,HIGH_RISK,18259.3,out_of_network,1.0,,0.4517803262633843,0.4062122670470204
+network hospital pre approved treatment uncomplicated recovery record 23,,LOW_RISK,24372.57,in_network,0.0,15.0,0.14429346439463447,0.1195891549507609
+outpatient consultation minor diagnosis standard procedure low cost record 13,N39.0,LOW_RISK,29978.23,in_network,2.0,,0.210447032031628,0.21320036758607852
+routine follow up stable condition standard treatment no complications record 6,E11.9,LOW_RISK,42247.09,in_network,3.0,49.0,0.2593002339286331,0.22542221618621777
+routine follow up stable condition standard treatment no complications record 26,,LOW_RISK,21664.76,in_network,3.0,62.0,0.24855458842398603,0.10262569538064818
+repeat admission high cost duplicate documents out of network prolonged stay record 8,I10,HIGH_RISK,35833.63,out_of_network,1.0,80.0,0.5346361786864139,0.5382194214968604
+outpatient consultation minor diagnosis standard procedure low cost record 16,I10,LOW_RISK,23243.68,in_network,,58.0,0.24838916940035283,0.11820524077719166
+repeat admission high cost duplicate documents out of network prolonged stay record 11,,HIGH_RISK,25218.97,out_of_network,0.0,62.0,0.48691103498119537,0.4670972369436687
+outpatient consultation minor diagnosis standard procedure low cost record 47,M54.5,LOW_RISK,42456.51,in_network,1.0,110.0,0.2723323518688919,0.1293360204551821
+,E11.9,HIGH_RISK,8989.54,out_of_network,4.0,40.0,0.49171370591606317,0.497666255422385
+multiple claims same diagnosis conflicting documents high amount record 31,J45.9,HIGH_RISK,13186.39,out_of_network,1.0,59.0,0.43608771596029333,0.4415104999326112
+emergency admission complications unusual billing repeated procedure record 36,A01.1,HIGH_RISK,11906.0,out_of_network,2.0,67.0,0.438104308722088,0.4804118827626413
+outpatient consultation minor diagnosis standard procedure low cost record 10,J45.9,LOW_RISK,7454.04,in_network,2.0,56.0,0.13305936617090544,0.0919905006027167
+outpatient consultation minor diagnosis standard procedure low cost record 7,I10,LOW_RISK,18526.45,in_network,1.0,116.0,0.2634597318501813,0.13471183647795576
+routine follow up stable condition standard treatment no complications record 8,J45.9,LOW_RISK,40627.02,in_network,0.0,115.0,0.22070182818778722,0.11146000622274811
+outpatient consultation minor diagnosis standard procedure low cost record 33,M54.5,LOW_RISK,23001.48,in_network,,62.0,0.1429655944556375,0.12897946509570427
+multiple claims same diagnosis conflicting documents high amount record 3,I10,HIGH_RISK,29994.96,out_of_network,2.0,54.0,0.5301243620218761,0.5395610314083598
+multiple claims same diagnosis conflicting documents high amount record 31,M54.5,HIGH_RISK,48975.21,out_of_network,1.0,71.0,0.574477321059104,0.5115525697876682
+multiple claims same diagnosis conflicting documents high amount record 27,A01.1,HIGH_RISK,55838.97,out_of_network,2.0,22.0,0.5580084628178574,0.5516400269369856
+outpatient consultation minor diagnosis standard procedure low cost record 17,E11.9,LOW_RISK,25899.38,in_network,0.0,51.0,0.2258819130119519,0.03037145251204665
+repeat admission high cost duplicate documents out of network prolonged stay record 42,E11.9,HIGH_RISK,,in_network,0.0,26.0,0.2978624029047069,0.17684657621109592
+network hospital pre approved treatment uncomplicated recovery record 39,,LOW_RISK,28301.49,in_network,2.0,18.0,0.19167995929392043,0.15033245090323913
+network hospital pre approved treatment uncomplicated recovery record 43,E11.9,LOW_RISK,16973.88,in_network,0.0,12.0,0.19349410682043852,0.0
+outpatient consultation minor diagnosis standard procedure low cost record 3,E11.9,LOW_RISK,19401.0,in_network,3.0,70.0,0.24906749095791247,0.15455371338787413
+network hospital pre approved treatment uncomplicated recovery record 21,M54.5,LOW_RISK,11916.81,in_network,0.0,1.0,0.07551237269422295,0.028869525899595926
+outpatient consultation minor diagnosis standard procedure low cost record 35,M54.5,LOW_RISK,16506.78,in_network,1.0,77.0,0.2380538598356473,0.16966104846865243
+repeat admission high cost duplicate documents out of network prolonged stay record 45,J45.9,HIGH_RISK,22094.65,out_of_network,6.0,52.0,0.599536202594666,0.5681982559340738
+network hospital pre approved treatment uncomplicated recovery record 33,K21.9,LOW_RISK,41855.22,in_network,0.0,44.0,0.24319263249802553,0.07440338350951065
+repeat admission high cost duplicate documents out of network prolonged stay record 35,A01.1,HIGH_RISK,69315.47,out_of_network,1.0,92.0,0.7078461708070904,0.6294732289957001
+multiple claims same diagnosis conflicting documents high amount record 1,K21.9,HIGH_RISK,12579.2,out_of_network,0.0,65.0,0.40506580388686814,0.4806670363178056
+routine follow up stable condition standard treatment no complications record 7,K21.9,LOW_RISK,33391.45,in_network,3.0,88.0,0.27782880406431476,0.17756108159214434
+multiple claims same diagnosis conflicting documents high amount record 14,A01.1,HIGH_RISK,15179.5,out_of_network,1.0,,0.40534504891456224,0.43837365891524294
+repeat admission high cost duplicate documents out of network prolonged stay record 27,K21.9,HIGH_RISK,34929.37,out_of_network,3.0,4.0,0.5782623864035277,0.5954590960105988
+outpatient consultation minor diagnosis standard procedure low cost record 43,A01.1,LOW_RISK,25031.8,in_network,1.0,26.0,0.21949084604113656,0.03267005640277873
+network hospital pre approved treatment uncomplicated recovery record 10,E11.9,LOW_RISK,9828.11,in_network,,68.0,0.16419752416871355,0.048635699967685964
+emergency admission complications unusual billing repeated procedure record 26,M54.5,HIGH_RISK,,out_of_network,1.0,117.0,0.5165217492347128,0.5189215556986996
+routine follow up stable condition standard treatment no complications record 26,A01.1,LOW_RISK,19288.22,in_network,1.0,19.0,0.18308072195710484,0.17486784260706162
+network hospital pre approved treatment uncomplicated recovery record 45,M54.5,LOW_RISK,,in_network,2.0,13.0,0.2009678213331845,0.12859678907297858
+network hospital pre approved treatment uncomplicated recovery record 45,A01.1,LOW_RISK,14937.59,in_network,1.0,112.0,0.10746859887929516,0.10715200239598924
+,I10,HIGH_RISK,18772.42,out_of_network,,116.0,0.38698655034353646,0.5170669432107666
+,E11.9,HIGH_RISK,34041.64,out_of_network,3.0,,0.5741102181299742,0.6530940489917858
+emergency admission complications unusual billing repeated procedure record 9,E11.9,HIGH_RISK,24243.79,out_of_network,1.0,48.0,0.36325830378202895,0.46091274308946956
+multiple claims same diagnosis conflicting documents high amount record 13,A01.1,HIGH_RISK,32233.58,out_of_network,0.0,75.0,0.4840525507748732,0.4698043194486188
+emergency admission complications unusual billing repeated procedure record 25,E11.9,HIGH_RISK,32828.65,in_network,4.0,24.0,0.2804769921014691,0.3104089191297426
+multiple claims same diagnosis conflicting documents high amount record 34,M54.5,HIGH_RISK,,in_network,2.0,39.0,0.3956849104407529,0.16490674925021187
+outpatient consultation minor diagnosis standard procedure low cost record 43,K21.9,LOW_RISK,22280.51,in_network,0.0,48.0,0.14703221146229148,0.12925806558126518
+routine follow up stable condition standard treatment no complications record 37,A01.1,LOW_RISK,11940.94,in_network,0.0,77.0,0.15256812971363104,0.024232385073295497
+repeat admission high cost duplicate documents out of network prolonged stay record 4,J45.9,HIGH_RISK,48386.32,out_of_network,3.0,37.0,0.5919295193467657,0.6050901200697542
+routine follow up stable condition standard treatment no complications record 48,J45.9,LOW_RISK,22419.39,in_network,1.0,50.0,0.19472310431505627,0.11019011542882767
+repeat admission high cost duplicate documents out of network prolonged stay record 30,N39.0,HIGH_RISK,49663.52,in_network,1.0,35.0,0.32657818025738083,0.14267815092248562
+emergency admission complications unusual billing repeated procedure record 7,I10,HIGH_RISK,33218.34,out_of_network,0.0,91.0,0.4611990237015128,0.4333623528105238
+network hospital pre approved treatment uncomplicated recovery record 28,K21.9,LOW_RISK,25031.1,in_network,2.0,19.0,0.2631433181281494,0.16823762430382305
+outpatient consultation minor diagnosis standard procedure low cost record 7,E11.9,LOW_RISK,32592.15,in_network,1.0,28.0,0.19035272274765364,0.18253214168351878
+emergency admission complications unusual billing repeated procedure record 5,M54.5,HIGH_RISK,78673.13,in_network,1.0,30.0,0.42274937438673665,0.24087256205946478
+multiple claims same diagnosis conflicting documents high amount record 23,E11.9,HIGH_RISK,84317.04,in_network,4.0,108.0,0.5385946790824154,0.35581053705923144
+routine follow up stable condition standard treatment no complications record 5,M54.5,LOW_RISK,27949.64,in_network,2.0,113.0,0.26113771308404216,0.18657377847915219
+multiple claims same diagnosis conflicting documents high amount record 27,A01.1,HIGH_RISK,29381.04,in_network,2.0,60.0,0.31701216577170865,0.1280724405011996
+,I10,HIGH_RISK,48626.9,in_network,2.0,19.0,0.2853556192049835,0.23968993244115927
+network hospital pre approved treatment uncomplicated recovery record 24,K21.9,LOW_RISK,16896.92,in_network,3.0,90.0,0.15904613747955182,0.20313982614642803
+multiple claims same diagnosis conflicting documents high amount record 14,K21.9,HIGH_RISK,32311.83,out_of_network,2.0,59.0,0.4820841375260748,0.6376554840366415
+network hospital pre approved treatment uncomplicated recovery record 13,A01.1,LOW_RISK,26523.21,in_network,1.0,102.0,0.23269812287281938,0.1140548480083247
+outpatient consultation minor diagnosis standard procedure low cost record 12,I10,LOW_RISK,31973.08,,0.0,43.0,0.22473060052953592,0.09157026116685249
+network hospital pre approved treatment uncomplicated recovery record 30,J45.9,LOW_RISK,17011.54,in_network,3.0,119.0,0.21875225039596327,0.20138180939931444
+routine follow up stable condition standard treatment no complications record 16,I10,LOW_RISK,11223.19,in_network,,97.0,0.12416764012423932,0.1589765303989077
+repeat admission high cost duplicate documents out of network prolonged stay record 42,N39.0,HIGH_RISK,8602.94,out_of_network,3.0,27.0,0.482333435986665,0.4903606942546881
+outpatient consultation minor diagnosis standard procedure low cost record 19,I10,LOW_RISK,14551.35,in_network,0.0,87.0,0.08744626933265195,0.05469318460204009
+repeat admission high cost duplicate documents out of network prolonged stay record 19,E11.9,HIGH_RISK,20904.69,out_of_network,2.0,35.0,0.5234431996422375,0.5295714796046506
+repeat admission high cost duplicate documents out of network prolonged stay record 49,K21.9,HIGH_RISK,22896.62,out_of_network,4.0,42.0,0.6449152421799982,0.5421475639853748
+multiple claims same diagnosis conflicting documents high amount record 45,A01.1,HIGH_RISK,78079.06,in_network,1.0,30.0,0.42329201819935985,0.22830825732474513
+multiple claims same diagnosis conflicting documents high amount record 32,E11.9,HIGH_RISK,49429.19,out_of_network,3.0,82.0,0.6352235992699253,0.6069139079931299
+network hospital pre approved treatment uncomplicated recovery record 33,K21.9,LOW_RISK,15848.81,in_network,2.0,32.0,0.16752680639427694,0.17642435392764097
+outpatient consultation minor diagnosis standard procedure low cost record 37,E11.9,LOW_RISK,32573.02,in_network,3.0,77.0,0.20333130662493148,0.18134086157966156
+outpatient consultation minor diagnosis standard procedure low cost record 16,M54.5,LOW_RISK,21506.42,in_network,1.0,70.0,0.16248105234734095,0.04415186952529139
+emergency admission complications unusual billing repeated procedure record 13,J45.9,HIGH_RISK,23008.06,out_of_network,,90.0,0.3959107193533104,0.37312268929770603
+routine follow up stable condition standard treatment no complications record 41,M54.5,LOW_RISK,29790.03,in_network,0.0,119.0,0.13836516262022885,0.05462081771851438
+multiple claims same diagnosis conflicting documents high amount record 31,J45.9,HIGH_RISK,37818.14,in_network,3.0,2.0,0.3652210117494657,0.16476196869955173
+outpatient consultation minor diagnosis standard procedure low cost record 10,E11.9,LOW_RISK,22323.78,in_network,1.0,118.0,0.20071241550521776,0.11349601075637163
+multiple claims same diagnosis conflicting documents high amount record 14,K21.9,HIGH_RISK,48296.69,in_network,2.0,14.0,0.3297846411058411,0.1618064236658078
+multiple claims same diagnosis conflicting documents high amount record 7,E11.9,HIGH_RISK,14356.15,out_of_network,1.0,63.0,0.41616456064899665,0.433700265835554
+routine follow up stable condition standard treatment no complications record 19,N39.0,LOW_RISK,26997.15,in_network,1.0,41.0,0.2012257623721062,0.09919854335083274
+multiple claims same diagnosis conflicting documents high amount record 32,E11.9,HIGH_RISK,112276.58,in_network,1.0,77.0,0.5814391701467163,0.30380825699465164
+routine follow up stable condition standard treatment no complications record 22,,LOW_RISK,30415.08,in_network,1.0,86.0,0.220262286735744,0.19072796104744474
+multiple claims same diagnosis conflicting documents high amount record 48,J45.9,HIGH_RISK,59175.8,in_network,3.0,103.0,0.40138187838357653,0.29166801345788274
+network hospital pre approved treatment uncomplicated recovery record 5,N39.0,LOW_RISK,28292.05,in_network,1.0,48.0,0.20538283691004902,0.1337113857348726
+outpatient consultation minor diagnosis standard procedure low cost record 17,A01.1,LOW_RISK,37027.92,in_network,2.0,112.0,0.2566817905045536,0.16564673187365203
+outpatient consultation minor diagnosis standard procedure low cost record 38,E11.9,LOW_RISK,26075.96,in_network,1.0,39.0,0.1482484247423953,0.11076660716898026
+repeat admission high cost duplicate documents out of network prolonged stay record 6,I10,HIGH_RISK,24496.26,out_of_network,2.0,25.0,0.41207194602626074,0.5290913575447409
+emergency admission complications unusual billing repeated procedure record 41,K21.9,HIGH_RISK,17523.26,out_of_network,3.0,46.0,0.47620797761137373,0.5551376344098636
+emergency admission complications unusual billing repeated procedure record 11,K21.9,HIGH_RISK,34086.81,out_of_network,2.0,63.0,0.5310840972823434,0.5011866962635922
+outpatient consultation minor diagnosis standard procedure low cost record 40,N39.0,LOW_RISK,16842.4,in_network,1.0,80.0,0.11683863269161296,0.10884591096903881
+repeat admission high cost duplicate documents out of network prolonged stay record 45,I10,HIGH_RISK,38795.98,out_of_network,7.0,100.0,0.6602141529789274,0.6239313015850861
+emergency admission complications unusual billing repeated procedure record 7,J45.9,HIGH_RISK,48869.46,out_of_network,1.0,27.0,0.5661381846968365,0.5476862309782945
+repeat admission high cost duplicate documents out of network prolonged stay record 5,M54.5,HIGH_RISK,,out_of_network,1.0,37.0,0.4151156699910957,0.5339138824648206
+routine follow up stable condition standard treatment no complications record 8,E11.9,LOW_RISK,22984.22,in_network,1.0,112.0,0.15578511493603756,0.10995894547223627
+routine follow up stable condition standard treatment no complications record 10,M54.5,LOW_RISK,34533.36,in_network,1.0,53.0,0.2540103238821951,0.2197254371459662
+network hospital pre approved treatment uncomplicated recovery record 15,M54.5,LOW_RISK,22702.49,in_network,,29.0,0.22962382036141277,0.11670885380044216
+multiple claims same diagnosis conflicting documents high amount record 17,J45.9,HIGH_RISK,45005.99,out_of_network,,,0.47982005965118046,0.5078216487876567
+routine follow up stable condition standard treatment no complications record 2,N39.0,LOW_RISK,9825.4,in_network,3.0,54.0,0.1927947468663147,0.1530729508618742
+,M54.5,LOW_RISK,22368.66,in_network,1.0,118.0,0.2308703550485492,0.1157691922605422
+outpatient consultation minor diagnosis standard procedure low cost record 1,J45.9,LOW_RISK,9000.66,in_network,2.0,110.0,0.19144554638539654,0.11665473745779575
+routine follow up stable condition standard treatment no complications record 8,K21.9,LOW_RISK,11821.99,in_network,0.0,108.0,0.12191045820175062,0.06898242387598343
+repeat admission high cost duplicate documents out of network prolonged stay record 49,E11.9,HIGH_RISK,56961.12,in_network,4.0,70.0,0.37559972789297974,0.3255698977370508
+emergency admission complications unusual billing repeated procedure record 17,K21.9,HIGH_RISK,44017.9,out_of_network,0.0,96.0,0.49691508422976594,0.5520173715099304
+multiple claims same diagnosis conflicting documents high amount record 4,E11.9,HIGH_RISK,18111.2,out_of_network,1.0,115.0,0.46197658772965444,0.4701423636804767
+repeat admission high cost duplicate documents out of network prolonged stay record 27,M54.5,HIGH_RISK,11773.7,out_of_network,2.0,,0.4490507990313162,0.5200597025390452
+network hospital pre approved treatment uncomplicated recovery record 36,N39.0,LOW_RISK,5268.54,in_network,1.0,5.0,0.14803330310123086,0.053357893577900134
+routine follow up stable condition standard treatment no complications record 45,M54.5,LOW_RISK,19951.86,in_network,2.0,39.0,0.20862036950739912,0.17642743597663063
+repeat admission high cost duplicate documents out of network prolonged stay record 14,K21.9,HIGH_RISK,101847.13,in_network,5.0,76.0,0.6261013201221869,0.39327179494553455
+multiple claims same diagnosis conflicting documents high amount record 42,A01.1,HIGH_RISK,34172.84,in_network,3.0,66.0,0.2858027362565105,0.2527393153673961
+network hospital pre approved treatment uncomplicated recovery record 2,I10,LOW_RISK,19776.22,in_network,1.0,10.0,0.2111864465331538,0.20239235225615443
+multiple claims same diagnosis conflicting documents high amount record 9,A01.1,HIGH_RISK,34745.11,in_network,2.0,67.0,0.29624092757944054,0.17408449079570965
+routine follow up stable condition standard treatment no complications record 14,K21.9,LOW_RISK,11401.19,in_network,3.0,21.0,0.16046063882958783,0.0703384177775047
+routine follow up stable condition standard treatment no complications record 37,E11.9,LOW_RISK,22844.65,in_network,4.0,61.0,0.18808796431407546,0.19321145681896928
+network hospital pre approved treatment uncomplicated recovery record 15,,LOW_RISK,28416.14,in_network,1.0,69.0,0.2754497687107215,0.18261952629328443
+routine follow up stable condition standard treatment no complications record 9,M54.5,LOW_RISK,25658.87,,0.0,76.0,0.19029714504532813,0.11785495480491705
+network hospital pre approved treatment uncomplicated recovery record 7,J45.9,LOW_RISK,41562.07,in_network,1.0,50.0,0.19672758837331722,0.17278504756758356
+routine follow up stable condition standard treatment no complications record 3,A01.1,LOW_RISK,32518.19,in_network,0.0,49.0,0.1784004266179776,0.151462852242037
+network hospital pre approved treatment uncomplicated recovery record 45,K21.9,LOW_RISK,38854.51,in_network,0.0,81.0,0.262697845938635,0.14470549428070367
+emergency admission complications unusual billing repeated procedure record 6,N39.0,HIGH_RISK,18423.74,out_of_network,2.0,90.0,0.45616056637396635,0.5510709240151861
+routine follow up stable condition standard treatment no complications record 36,A01.1,LOW_RISK,44081.63,in_network,2.0,97.0,0.27757082888956186,0.2366849470361887
+emergency admission complications unusual billing repeated procedure record 12,A01.1,HIGH_RISK,65901.42,in_network,0.0,40.0,0.39401561308613603,0.24685678306583114
+outpatient consultation minor diagnosis standard procedure low cost record 4,I10,LOW_RISK,15778.72,in_network,4.0,51.0,0.1907888980538513,0.2136385933451829
+network hospital pre approved treatment uncomplicated recovery record 33,M54.5,LOW_RISK,16510.76,in_network,2.0,40.0,0.15791317602841032,0.1742818187022256
+multiple claims same diagnosis conflicting documents high amount record 49,I10,HIGH_RISK,56088.24,out_of_network,3.0,63.0,0.6464910960571331,0.6059801790672964
+routine follow up stable condition standard treatment no complications record 7,N39.0,LOW_RISK,24215.81,in_network,1.0,16.0,0.21284221388074787,0.09986549538989674
+emergency admission complications unusual billing repeated procedure record 1,M54.5,HIGH_RISK,58226.84,out_of_network,0.0,52.0,0.5977118038130422,0.5970467527249949
+network hospital pre approved treatment uncomplicated recovery record 38,E11.9,LOW_RISK,21091.08,in_network,1.0,23.0,0.22140916460158586,0.12556390131672757
+emergency admission complications unusual billing repeated procedure record 9,N39.0,HIGH_RISK,59890.61,in_network,0.0,64.0,0.3223314225678865,0.20470280991485273
+routine follow up stable condition standard treatment no complications record 47,K21.9,LOW_RISK,28920.82,in_network,0.0,102.0,0.21240910724587753,0.10799745754122199
+repeat admission high cost duplicate documents out of network prolonged stay record 8,I10,HIGH_RISK,31008.79,out_of_network,0.0,118.0,0.4606605336237693,0.4442701762468429
+,A01.1,HIGH_RISK,63614.39,in_network,3.0,54.0,0.40008324676403784,0.27558439345366215
+outpatient consultation minor diagnosis standard procedure low cost record 35,K21.9,LOW_RISK,22049.08,in_network,2.0,,0.21587824417592896,0.20793267000185017
+outpatient consultation minor diagnosis standard procedure low cost record 13,J45.9,LOW_RISK,16032.65,in_network,3.0,28.0,0.21942382617506617,0.19063730135453474
+outpatient consultation minor diagnosis standard procedure low cost record 8,J45.9,LOW_RISK,21021.26,in_network,0.0,,0.19273005304326976,0.016871622605044115
+network hospital pre approved treatment uncomplicated recovery record 16,N39.0,LOW_RISK,34502.38,in_network,1.0,91.0,0.2598040008088929,0.1383850964077863
+network hospital pre approved treatment uncomplicated recovery record 32,K21.9,LOW_RISK,11371.12,in_network,3.0,118.0,0.1942923612471501,0.22926446745659657
+outpatient consultation minor diagnosis standard procedure low cost record 5,A01.1,LOW_RISK,38200.7,,1.0,66.0,0.219748813516054,0.14673767412974617
+repeat admission high cost duplicate documents out of network prolonged stay record 6,M54.5,HIGH_RISK,20003.76,out_of_network,0.0,22.0,0.4305416859105633,0.37102932980952125
+multiple claims same diagnosis conflicting documents high amount record 9,M54.5,HIGH_RISK,50579.26,out_of_network,,3.0,0.5924353738692186,0.6502029837316232
+network hospital pre approved treatment uncomplicated recovery record 29,K21.9,LOW_RISK,7209.51,in_network,3.0,117.0,0.18391688007952606,0.17593466514426573
+network hospital pre approved treatment uncomplicated recovery record 13,,LOW_RISK,17455.13,in_network,1.0,38.0,0.25894977415007836,0.10596041079452766
+outpatient consultation minor diagnosis standard procedure low cost record 41,E11.9,LOW_RISK,10640.71,,1.0,14.0,0.12299166978164248,0.07862068373737385
+emergency admission complications unusual billing repeated procedure record 14,A01.1,HIGH_RISK,17078.47,out_of_network,2.0,22.0,0.4789590980667509,0.5426387923844984
+network hospital pre approved treatment uncomplicated recovery record 15,M54.5,LOW_RISK,30829.16,in_network,0.0,31.0,0.243062349943111,0.08564858813571749
+emergency admission complications unusual billing repeated procedure record 40,J45.9,HIGH_RISK,24377.73,out_of_network,0.0,79.0,0.4489224763836524,0.4987887711633121
+repeat admission high cost duplicate documents out of network prolonged stay record 15,M54.5,HIGH_RISK,23403.53,,2.0,107.0,0.5804068149957041,0.5352185111515598
+repeat admission high cost duplicate documents out of network prolonged stay record 22,A01.1,HIGH_RISK,24647.93,out_of_network,2.0,33.0,0.4766556323079908,0.5261089445983307
+outpatient consultation minor diagnosis standard procedure low cost record 18,A01.1,LOW_RISK,30087.45,in_network,1.0,82.0,0.23323341270213488,0.14291356418610388
+repeat admission high cost duplicate documents out of network prolonged stay record 7,E11.9,HIGH_RISK,15449.09,out_of_network,0.0,8.0,0.37800580513324494,0.4258344413479838
+routine follow up stable condition standard treatment no complications record 12,I10,LOW_RISK,39686.54,in_network,1.0,2.0,0.24388469446197444,0.20044762824297824
+outpatient consultation minor diagnosis standard procedure low cost record 45,M54.5,LOW_RISK,38733.74,in_network,1.0,,0.2641633586671257,0.12187134922685036
+network hospital pre approved treatment uncomplicated recovery record 39,I10,LOW_RISK,33248.7,in_network,0.0,110.0,0.24367257598647277,0.04787751692345654
+,E11.9,LOW_RISK,36537.46,in_network,0.0,70.0,0.23549238833380667,0.14470823061447824
+emergency admission complications unusual billing repeated procedure record 31,N39.0,HIGH_RISK,31666.98,out_of_network,1.0,96.0,0.5468339962458062,0.5258851099314139
+repeat admission high cost duplicate documents out of network prolonged stay record 48,I10,HIGH_RISK,,out_of_network,0.0,3.0,0.668921353291019,0.6021924836517425
+routine follow up stable condition standard treatment no complications record 47,J45.9,LOW_RISK,25644.85,in_network,2.0,3.0,0.21240331269664947,0.17486671659953523
+repeat admission high cost duplicate documents out of network prolonged stay record 40,K21.9,HIGH_RISK,22722.35,out_of_network,0.0,102.0,0.546664539045536,0.43632417615470404
+routine follow up stable condition standard treatment no complications record 14,J45.9,LOW_RISK,17775.21,in_network,1.0,13.0,0.1877145622289952,0.14097811582923309
+routine follow up stable condition standard treatment no complications record 4,I10,LOW_RISK,15248.79,in_network,1.0,19.0,0.13324975072050183,0.101990171902676
+routine follow up stable condition standard treatment no complications record 1,J45.9,LOW_RISK,13568.97,in_network,2.0,62.0,0.15052241435912703,0.11198898850154375
+repeat admission high cost duplicate documents out of network prolonged stay record 12,N39.0,HIGH_RISK,16500.76,out_of_network,0.0,73.0,0.3763785786558221,0.4227162190738272
+network hospital pre approved treatment uncomplicated recovery record 17,N39.0,LOW_RISK,25877.41,in_network,,,0.21835132615990255,0.17704761762282242
+network hospital pre approved treatment uncomplicated recovery record 48,E11.9,LOW_RISK,32333.6,in_network,1.0,53.0,0.21451075320903348,0.07273164361396572
+multiple claims same diagnosis conflicting documents high amount record 34,M54.5,HIGH_RISK,27670.67,in_network,5.0,81.0,0.3073072008542182,0.27737837419597167
+multiple claims same diagnosis conflicting documents high amount record 41,I10,HIGH_RISK,17658.2,,1.0,53.0,0.43894545219366105,0.40205195793165066
+multiple claims same diagnosis conflicting documents high amount record 7,I10,HIGH_RISK,44139.11,out_of_network,3.0,46.0,0.6203957303149761,0.5871361552818867
+multiple claims same diagnosis conflicting documents high amount record 33,A01.1,HIGH_RISK,40403.71,out_of_network,4.0,9.0,0.5654621970286303,0.5971711230597866
+repeat admission high cost duplicate documents out of network prolonged stay record 6,A01.1,HIGH_RISK,24641.65,out_of_network,2.0,54.0,0.4487296639163411,0.43290645078867684
+emergency admission complications unusual billing repeated procedure record 32,A01.1,HIGH_RISK,18786.54,out_of_network,1.0,96.0,0.4548863568185537,0.48730854457400596
+outpatient consultation minor diagnosis standard procedure low cost record 2,A01.1,LOW_RISK,36374.94,in_network,0.0,75.0,0.24612908531939767,0.10456459975882747
+outpatient consultation minor diagnosis standard procedure low cost record 18,K21.9,LOW_RISK,29833.45,in_network,2.0,107.0,0.2554313447544269,0.08398361287825629
+multiple claims same diagnosis conflicting documents high amount record 27,J45.9,HIGH_RISK,12131.13,out_of_network,1.0,16.0,0.3874142389327664,0.49040286376783665
+repeat admission high cost duplicate documents out of network prolonged stay record 48,N39.0,HIGH_RISK,,out_of_network,3.0,2.0,0.5467103273240493,0.6079942500161087
+outpatient consultation minor diagnosis standard procedure low cost record 43,,LOW_RISK,31073.78,in_network,1.0,66.0,0.1943866915373778,0.19891010841418305
+outpatient consultation minor diagnosis standard procedure low cost record 7,N39.0,LOW_RISK,16402.15,in_network,2.0,,0.16855147695230965,0.15218610735718985
+multiple claims same diagnosis conflicting documents high amount record 13,A01.1,HIGH_RISK,29864.14,out_of_network,1.0,71.0,0.451635224753945,0.49843445290633154
+network hospital pre approved treatment uncomplicated recovery record 17,A01.1,LOW_RISK,12086.54,in_network,,108.0,0.20166370902502725,0.1498463975340051
+repeat admission high cost duplicate documents out of network prolonged stay record 2,I10,HIGH_RISK,56100.63,out_of_network,,41.0,0.5948497001156609,0.5913026796847849
+repeat admission high cost duplicate documents out of network prolonged stay record 6,N39.0,HIGH_RISK,53443.08,in_network,0.0,66.0,0.3132818525951433,0.20338967243958977
+outpatient consultation minor diagnosis standard procedure low cost record 27,J45.9,LOW_RISK,23414.61,in_network,2.0,82.0,0.26682495539558,0.11589404610257725
+repeat admission high cost duplicate documents out of network prolonged stay record 24,A01.1,HIGH_RISK,32856.34,out_of_network,2.0,18.0,0.6365006801801593,0.5427854652922108
+network hospital pre approved treatment uncomplicated recovery record 5,K21.9,LOW_RISK,7147.68,in_network,4.0,107.0,0.1304350366264156,0.19750950825980018
+routine follow up stable condition standard treatment no complications record 17,A01.1,LOW_RISK,14242.83,in_network,3.0,25.0,0.17425990367981825,0.09202877172529596
+,J45.9,LOW_RISK,22889.23,in_network,0.0,97.0,0.14451312516167913,0.10829449982977958
+multiple claims same diagnosis conflicting documents high amount record 10,K21.9,HIGH_RISK,14918.05,out_of_network,0.0,79.0,0.37384095057354116,0.5225618075928035
+routine follow up stable condition standard treatment no complications record 42,M54.5,LOW_RISK,39851.61,in_network,2.0,17.0,0.23834738645590925,0.21601826414390138
+repeat admission high cost duplicate documents out of network prolonged stay record 4,N39.0,HIGH_RISK,80701.55,,3.0,87.0,0.45265524804347596,0.3724050615629629
+emergency admission complications unusual billing repeated procedure record 2,J45.9,HIGH_RISK,14084.95,out_of_network,0.0,24.0,0.3559397204061163,0.4370902286438296
+multiple claims same diagnosis conflicting documents high amount record 10,I10,HIGH_RISK,16973.27,out_of_network,,72.0,0.49791347130658686,0.5276086087741682
+outpatient consultation minor diagnosis standard procedure low cost record 44,N39.0,LOW_RISK,30622.69,in_network,1.0,115.0,0.22443856086923464,0.15354427569178028
+multiple claims same diagnosis conflicting documents high amount record 10,I10,HIGH_RISK,65258.65,in_network,0.0,114.0,0.35469865240039,0.15191408025767628
+outpatient consultation minor diagnosis standard procedure low cost record 8,M54.5,LOW_RISK,13734.88,in_network,2.0,104.0,0.19925328949831697,0.09329463006405367
+multiple claims same diagnosis conflicting documents high amount record 23,M54.5,HIGH_RISK,30852.4,in_network,3.0,59.0,0.29310678553778585,0.2523179439035119
+repeat admission high cost duplicate documents out of network prolonged stay record 29,I10,HIGH_RISK,73255.92,in_network,2.0,67.0,0.39762422876230064,0.3202344368695008
+multiple claims same diagnosis conflicting documents high amount record 44,A01.1,HIGH_RISK,10845.79,out_of_network,0.0,36.0,0.47673610060506094,0.38286452709062835
+network hospital pre approved treatment uncomplicated recovery record 2,E11.9,LOW_RISK,13298.57,in_network,2.0,110.0,0.1866089060773018,0.16958702401285866
+outpatient consultation minor diagnosis standard procedure low cost record 15,I10,LOW_RISK,21311.8,in_network,3.0,,0.15704085090333403,0.1767894937968433
+emergency admission complications unusual billing repeated procedure record 24,E11.9,HIGH_RISK,20204.82,out_of_network,1.0,92.0,0.41138609679444277,0.48852033370415926
+network hospital pre approved treatment uncomplicated recovery record 43,I10,LOW_RISK,42063.29,in_network,2.0,43.0,0.2205113052765511,0.2137899679336185
+routine follow up stable condition standard treatment no complications record 29,A01.1,LOW_RISK,30727.49,in_network,,89.0,0.2463324896135846,0.20973105800111363
+repeat admission high cost duplicate documents out of network prolonged stay record 34,I10,HIGH_RISK,10135.21,out_of_network,2.0,27.0,0.4299434582932029,0.48708094609798497
+repeat admission high cost duplicate documents out of network prolonged stay record 32,I10,HIGH_RISK,35720.35,out_of_network,0.0,88.0,0.47078446037592947,0.534704473121739
+multiple claims same diagnosis conflicting documents high amount record 1,N39.0,HIGH_RISK,19581.76,out_of_network,2.0,6.0,0.5523298416567359,0.5173356629883568
+emergency admission complications unusual billing repeated procedure record 42,I10,HIGH_RISK,54227.64,in_network,0.0,13.0,0.31412078245654695,0.18477392375219304
+outpatient consultation minor diagnosis standard procedure low cost record 36,,LOW_RISK,19050.09,in_network,2.0,42.0,0.22884995944705713,0.11043620449560616
+multiple claims same diagnosis conflicting documents high amount record 33,N39.0,HIGH_RISK,18955.73,out_of_network,0.0,58.0,0.38647844253921554,0.527044293032136
+routine follow up stable condition standard treatment no complications record 47,A01.1,LOW_RISK,36229.26,in_network,0.0,85.0,0.18155313320481542,0.13823238484708775
+network hospital pre approved treatment uncomplicated recovery record 24,N39.0,LOW_RISK,40929.63,in_network,1.0,43.0,0.26429695591028796,0.18992995020767078
+multiple claims same diagnosis conflicting documents high amount record 10,N39.0,HIGH_RISK,34422.12,in_network,,3.0,0.31277487210661054,0.17677314760408125
+multiple claims same diagnosis conflicting documents high amount record 47,N39.0,HIGH_RISK,10645.81,out_of_network,3.0,39.0,0.3854244211404929,0.48343789350748884
+repeat admission high cost duplicate documents out of network prolonged stay record 14,I10,HIGH_RISK,36167.6,out_of_network,1.0,53.0,0.5069217790794813,0.5602450144517891
+network hospital pre approved treatment uncomplicated recovery record 12,,LOW_RISK,15231.65,in_network,3.0,65.0,0.20823890813913631,0.1781068425904285
+emergency admission complications unusual billing repeated procedure record 13,K21.9,HIGH_RISK,30619.79,out_of_network,1.0,77.0,0.48375327905894466,0.4217357265112126
+network hospital pre approved treatment uncomplicated recovery record 4,A01.1,LOW_RISK,12294.98,in_network,1.0,30.0,0.11789987281275754,0.13871922370191375
+network hospital pre approved treatment uncomplicated recovery record 24,M54.5,LOW_RISK,34388.49,in_network,2.0,73.0,0.2384268978400943,0.15641669891312202
+outpatient consultation minor diagnosis standard procedure low cost record 41,J45.9,LOW_RISK,17263.86,in_network,0.0,76.0,0.14000652823462406,0.13335604856508898
+network hospital pre approved treatment uncomplicated recovery record 3,N39.0,LOW_RISK,13287.13,in_network,1.0,93.0,0.15796161820627175,0.09589941537283886
+multiple claims same diagnosis conflicting documents high amount record 26,N39.0,HIGH_RISK,39838.98,in_network,,,0.3284499505431363,0.23000932953778408
+outpatient consultation minor diagnosis standard procedure low cost record 36,A01.1,LOW_RISK,30727.23,in_network,1.0,97.0,0.26601518930435597,0.18568606785748207
+emergency admission complications unusual billing repeated procedure record 7,J45.9,HIGH_RISK,19193.23,out_of_network,2.0,27.0,0.4585939317771001,0.4681880268823302
+,I10,HIGH_RISK,59763.38,in_network,2.0,85.0,0.34135694565641334,0.19536550356478066
+multiple claims same diagnosis conflicting documents high amount record 31,K21.9,HIGH_RISK,21112.94,out_of_network,6.0,6.0,0.5868373832064262,0.6262476626824738
+repeat admission high cost duplicate documents out of network prolonged stay record 4,K21.9,HIGH_RISK,27382.5,out_of_network,3.0,13.0,0.5498011631779458,0.586970305099182
+outpatient consultation minor diagnosis standard procedure low cost record 17,A01.1,LOW_RISK,31191.55,in_network,3.0,103.0,0.2529496370386861,0.1491913246369535
+multiple claims same diagnosis conflicting documents high amount record 17,E11.9,HIGH_RISK,19133.27,out_of_network,1.0,57.0,0.4788910976137893,0.4058033106775787
+network hospital pre approved treatment uncomplicated recovery record 5,M54.5,LOW_RISK,34861.03,in_network,1.0,74.0,0.2781892664507839,0.18074809990883858
+network hospital pre approved treatment uncomplicated recovery record 21,K21.9,LOW_RISK,20062.37,in_network,0.0,72.0,0.20973233487302895,0.05906079678113814
+repeat admission high cost duplicate documents out of network prolonged stay record 28,J45.9,HIGH_RISK,21452.55,out_of_network,3.0,83.0,0.5732255124025541,0.5248945295188073
+repeat admission high cost duplicate documents out of network prolonged stay record 37,A01.1,HIGH_RISK,56922.93,out_of_network,0.0,30.0,0.538083670041124,0.4515791928295371
+network hospital pre approved treatment uncomplicated recovery record 17,J45.9,LOW_RISK,15179.14,in_network,0.0,22.0,0.13945442609365866,0.04506854040898254
+routine follow up stable condition standard treatment no complications record 30,M54.5,LOW_RISK,7136.45,in_network,0.0,6.0,0.1077825401571237,0.05388669801611242
+emergency admission complications unusual billing repeated procedure record 10,N39.0,HIGH_RISK,65252.22,in_network,1.0,103.0,0.35436646856968956,0.2531764105642568
+multiple claims same diagnosis conflicting documents high amount record 5,N39.0,HIGH_RISK,109330.47,out_of_network,,27.0,0.8210376105621806,0.7068289069364188
+routine follow up stable condition standard treatment no complications record 34,E11.9,LOW_RISK,,in_network,0.0,69.0,0.1043942368202499,0.15276174020901
+routine follow up stable condition standard treatment no complications record 46,K21.9,LOW_RISK,9271.86,in_network,0.0,55.0,0.11941996353464636,0.0315964937148001
+network hospital pre approved treatment uncomplicated recovery record 28,,LOW_RISK,22679.89,in_network,0.0,20.0,0.13760425547421318,0.06172688899723854
+routine follow up stable condition standard treatment no complications record 2,M54.5,LOW_RISK,22984.55,in_network,0.0,50.0,0.17297399291775875,0.15122816132611422
+emergency admission complications unusual billing repeated procedure record 15,N39.0,HIGH_RISK,24234.73,out_of_network,3.0,10.0,0.4812508204855866,0.5552819109986208
+repeat admission high cost duplicate documents out of network prolonged stay record 2,E11.9,HIGH_RISK,14583.36,out_of_network,0.0,22.0,0.3625737638934626,0.40881049525510044
+multiple claims same diagnosis conflicting documents high amount record 24,,HIGH_RISK,37003.16,in_network,4.0,17.0,0.3253569447803851,0.24068406843091217
+network hospital pre approved treatment uncomplicated recovery record 19,I10,LOW_RISK,35899.51,in_network,0.0,99.0,0.22626154138600074,0.17282276042382003
+routine follow up stable condition standard treatment no complications record 39,I10,LOW_RISK,11826.25,in_network,1.0,68.0,0.17176703163125337,0.15478446131146908
+repeat admission high cost duplicate documents out of network prolonged stay record 24,I10,HIGH_RISK,39519.84,out_of_network,3.0,111.0,0.6604402329533677,0.5484335606721806
+emergency admission complications unusual billing repeated procedure record 22,K21.9,HIGH_RISK,83197.85,out_of_network,0.0,52.0,0.6869593478199925,0.5830842284948691
+,I10,LOW_RISK,29571.85,in_network,1.0,24.0,0.23764941608568496,0.1395428459901183
+network hospital pre approved treatment uncomplicated recovery record 22,J45.9,LOW_RISK,22347.53,in_network,2.0,73.0,0.16964582178133714,0.11171267513461865
+network hospital pre approved treatment uncomplicated recovery record 9,N39.0,LOW_RISK,24881.96,in_network,1.0,111.0,0.1483623169082837,0.12319058170691212
+repeat admission high cost duplicate documents out of network prolonged stay record 22,A01.1,HIGH_RISK,37736.81,in_network,1.0,64.0,0.3136062909598457,0.15446204026479343
+emergency admission complications unusual billing repeated procedure record 45,J45.9,HIGH_RISK,10385.13,out_of_network,0.0,3.0,0.3531431110296781,0.4670839804300467
+routine follow up stable condition standard treatment no complications record 37,I10,LOW_RISK,29448.99,in_network,2.0,37.0,0.198863307429858,0.21538659231777257
+network hospital pre approved treatment uncomplicated recovery record 39,E11.9,LOW_RISK,21703.85,in_network,2.0,111.0,0.20865791352935537,0.1365502438734864
+repeat admission high cost duplicate documents out of network prolonged stay record 29,,HIGH_RISK,74332.52,out_of_network,1.0,62.0,0.6603213358735242,0.5877686682749829
+network hospital pre approved treatment uncomplicated recovery record 42,I10,LOW_RISK,24445.59,in_network,0.0,114.0,0.1391684859037717,0.11958240417451307
+repeat admission high cost duplicate documents out of network prolonged stay record 29,K21.9,HIGH_RISK,67328.45,in_network,1.0,61.0,0.3542395580898748,0.1972103728893515
+network hospital pre approved treatment uncomplicated recovery record 38,I10,LOW_RISK,14660.95,in_network,1.0,2.0,0.20889680528599627,0.1260396824825528
+network hospital pre approved treatment uncomplicated recovery record 45,I10,LOW_RISK,37160.16,in_network,3.0,104.0,0.26150433853459865,0.21229668582891256
+outpatient consultation minor diagnosis standard procedure low cost record 1,N39.0,LOW_RISK,32069.8,in_network,0.0,91.0,0.14944640385752148,0.07133451588026565
+network hospital pre approved treatment uncomplicated recovery record 2,J45.9,LOW_RISK,16680.97,in_network,3.0,86.0,0.2510682618519895,0.13160829631028226
+multiple claims same diagnosis conflicting documents high amount record 40,J45.9,HIGH_RISK,29660.39,in_network,3.0,116.0,0.28399982166957033,0.2568746430530271
+repeat admission high cost duplicate documents out of network prolonged stay record 26,N39.0,HIGH_RISK,52411.71,in_network,,24.0,0.32878473726146085,0.24376259998625593
+routine follow up stable condition standard treatment no complications record 49,J45.9,LOW_RISK,22514.49,in_network,2.0,108.0,0.150116902060351,0.21715090489372785
+emergency admission complications unusual billing repeated procedure record 44,K21.9,HIGH_RISK,10608.6,out_of_network,2.0,28.0,0.4068887597404572,0.46428849716209725
+network hospital pre approved treatment uncomplicated recovery record 9,K21.9,LOW_RISK,26644.56,in_network,1.0,116.0,0.2045685340510964,0.1410193901412165
+network hospital pre approved treatment uncomplicated recovery record 26,J45.9,LOW_RISK,16377.56,,0.0,23.0,0.19022910638160323,0.17062262479858709
+network hospital pre approved treatment uncomplicated recovery record 6,K21.9,LOW_RISK,22285.97,in_network,3.0,66.0,0.19390051957052315,0.140157313067115
+multiple claims same diagnosis conflicting documents high amount record 49,J45.9,HIGH_RISK,25722.64,out_of_network,0.0,94.0,0.44690029389882296,0.3799623280950271
+emergency admission complications unusual billing repeated procedure record 8,N39.0,HIGH_RISK,10529.03,out_of_network,1.0,10.0,0.4405100301623658,0.5046905200568761
+outpatient consultation minor diagnosis standard procedure low cost record 24,,LOW_RISK,11063.29,in_network,0.0,8.0,0.027493345067357525,0.02992422931126812
+repeat admission high cost duplicate documents out of network prolonged stay record 2,J45.9,HIGH_RISK,35071.24,in_network,1.0,102.0,0.28118236089132137,0.1474424719023921
+outpatient consultation minor diagnosis standard procedure low cost record 35,M54.5,LOW_RISK,20181.16,in_network,3.0,8.0,0.17980452540090444,0.15429533999206993
+routine follow up stable condition standard treatment no complications record 35,M54.5,LOW_RISK,6564.23,in_network,1.0,74.0,0.14122246645101838,0.09506108486998299
+routine follow up stable condition standard treatment no complications record 15,K21.9,LOW_RISK,41426.01,in_network,0.0,112.0,0.2517831801576302,0.09307332552582771
+outpatient consultation minor diagnosis standard procedure low cost record 27,N39.0,LOW_RISK,31250.9,in_network,1.0,74.0,0.2682197694265927,0.13250477986232262
+routine follow up stable condition standard treatment no complications record 17,I10,LOW_RISK,18167.12,in_network,0.0,58.0,0.1726631113653259,0.09692183370773809
+outpatient consultation minor diagnosis standard procedure low cost record 48,N39.0,LOW_RISK,13039.56,in_network,2.0,50.0,0.08112344336985572,0.08995380302032624
+repeat admission high cost duplicate documents out of network prolonged stay record 42,M54.5,HIGH_RISK,42603.61,in_network,4.0,76.0,0.306575263557186,0.23144684567979537
+outpatient consultation minor diagnosis standard procedure low cost record 14,I10,LOW_RISK,32602.45,in_network,1.0,69.0,0.23566926987490375,0.12883835628099
+repeat admission high cost duplicate documents out of network prolonged stay record 15,N39.0,HIGH_RISK,99750.89,out_of_network,1.0,60.0,0.7558953816836455,0.5961830593574026
+outpatient consultation minor diagnosis standard procedure low cost record 27,N39.0,LOW_RISK,33897.74,in_network,1.0,19.0,0.2543294277711518,0.12873633538732907
+multiple claims same diagnosis conflicting documents high amount record 26,M54.5,HIGH_RISK,33297.47,out_of_network,1.0,79.0,0.5344436378396754,0.5090443374565414
+outpatient consultation minor diagnosis standard procedure low cost record 4,N39.0,LOW_RISK,24543.19,in_network,1.0,89.0,0.22284703249531826,0.10867622529702758
+repeat admission high cost duplicate documents out of network prolonged stay record 48,K21.9,HIGH_RISK,42159.98,out_of_network,0.0,85.0,0.5062256437464453,0.4818858782533732
+emergency admission complications unusual billing repeated procedure record 1,J45.9,HIGH_RISK,37941.35,out_of_network,1.0,9.0,0.4472424396107473,0.51391180584855
+repeat admission high cost duplicate documents out of network prolonged stay record 16,N39.0,HIGH_RISK,53554.16,out_of_network,1.0,84.0,0.5641559926644262,0.5234948899378364
+repeat admission high cost duplicate documents out of network prolonged stay record 12,I10,HIGH_RISK,20196.66,out_of_network,4.0,87.0,0.5366752536220886,0.5968379062163658
+repeat admission high cost duplicate documents out of network prolonged stay record 16,A01.1,HIGH_RISK,21173.93,out_of_network,5.0,22.0,0.5030955053186829,0.6602549427834925
+network hospital pre approved treatment uncomplicated recovery record 21,E11.9,LOW_RISK,20671.13,in_network,0.0,102.0,0.18570521114930758,0.0659700539947218
+repeat admission high cost duplicate documents out of network prolonged stay record 4,M54.5,HIGH_RISK,41561.97,out_of_network,0.0,63.0,0.548785220732839,0.5108076371689064
+emergency admission complications unusual billing repeated procedure record 31,I10,HIGH_RISK,61335.0,in_network,2.0,57.0,0.37084638475063647,0.22901955377376673
+outpatient consultation minor diagnosis standard procedure low cost record 45,N39.0,LOW_RISK,20902.79,in_network,3.0,87.0,0.1073837071682325,0.1939700499439972
+outpatient consultation minor diagnosis standard procedure low cost record 6,J45.9,LOW_RISK,21298.13,in_network,1.0,61.0,0.13464876687320776,0.1800112718335799
+multiple claims same diagnosis conflicting documents high amount record 15,A01.1,HIGH_RISK,31976.05,out_of_network,4.0,65.0,0.6417014779975865,0.6159608618503079
+routine follow up stable condition standard treatment no complications record 12,K21.9,LOW_RISK,23501.77,in_network,1.0,38.0,0.17255994163080793,0.051385881587498586
+routine follow up stable condition standard treatment no complications record 3,J45.9,LOW_RISK,45416.44,in_network,2.0,111.0,0.22392660419565721,0.22106156663303905
+network hospital pre approved treatment uncomplicated recovery record 37,N39.0,LOW_RISK,,in_network,1.0,116.0,0.1821919524427408,0.13641450061989582
+routine follow up stable condition standard treatment no complications record 22,E11.9,LOW_RISK,17074.0,in_network,0.0,16.0,0.1468699307731004,0.06761370012084932
+routine follow up stable condition standard treatment no complications record 1,J45.9,LOW_RISK,17495.01,in_network,0.0,88.0,0.1921857651219508,0.11724718970965145
+outpatient consultation minor diagnosis standard procedure low cost record 46,,LOW_RISK,7508.6,in_network,0.0,3.0,0.11987044524737425,0.027419434490264814
+outpatient consultation minor diagnosis standard procedure low cost record 8,M54.5,LOW_RISK,15835.33,in_network,3.0,44.0,0.22838779728172628,0.1085635783401439
+routine follow up stable condition standard treatment no complications record 13,E11.9,LOW_RISK,16263.26,in_network,,116.0,0.1576739721986516,0.08030596206191756
+outpatient consultation minor diagnosis standard procedure low cost record 17,A01.1,LOW_RISK,24086.15,in_network,,21.0,0.201757498663306,0.021945483276699415
+emergency admission complications unusual billing repeated procedure record 45,M54.5,HIGH_RISK,,in_network,1.0,45.0,0.3880276304340796,0.17130817070408083
+outpatient consultation minor diagnosis standard procedure low cost record 18,K21.9,LOW_RISK,23510.83,in_network,1.0,27.0,0.23329726673515214,0.1738164736141868
+routine follow up stable condition standard treatment no complications record 14,N39.0,LOW_RISK,15260.95,in_network,2.0,87.0,0.12172030995785181,0.058877824888655894
+repeat admission high cost duplicate documents out of network prolonged stay record 14,E11.9,HIGH_RISK,26073.51,out_of_network,2.0,56.0,0.5152389787348944,0.4683391181117027
+emergency admission complications unusual billing repeated procedure record 20,M54.5,HIGH_RISK,,in_network,1.0,71.0,0.3358750935428744,0.13578083588588136
+emergency admission complications unusual billing repeated procedure record 44,N39.0,HIGH_RISK,15728.39,out_of_network,1.0,113.0,0.4820194454332305,0.4623553600770711
+multiple claims same diagnosis conflicting documents high amount record 8,E11.9,HIGH_RISK,16304.29,out_of_network,3.0,63.0,0.4648218717749907,0.5144082671603951
+network hospital pre approved treatment uncomplicated recovery record 48,K21.9,LOW_RISK,36577.99,in_network,0.0,88.0,0.2694854505468819,0.17618698254747595
+outpatient consultation minor diagnosis standard procedure low cost record 24,M54.5,LOW_RISK,23817.01,in_network,2.0,12.0,0.2556255898745605,0.19263199497979738
+multiple claims same diagnosis conflicting documents high amount record 41,E11.9,HIGH_RISK,38411.67,in_network,0.0,26.0,0.33298545185799283,0.14414506320228887
+emergency admission complications unusual billing repeated procedure record 25,J45.9,HIGH_RISK,26702.01,out_of_network,,113.0,0.4698392726619767,0.5267538162295446
+emergency admission complications unusual billing repeated procedure record 2,M54.5,HIGH_RISK,39573.5,out_of_network,2.0,103.0,0.530063128595445,0.565526257329208
+repeat admission high cost duplicate documents out of network prolonged stay record 22,A01.1,HIGH_RISK,15225.2,out_of_network,0.0,79.0,0.39683451845959816,0.3978517231577486
+routine follow up stable condition standard treatment no complications record 18,E11.9,LOW_RISK,,in_network,0.0,46.0,0.16460628698918875,0.13241137013697293
+routine follow up stable condition standard treatment no complications record 22,N39.0,LOW_RISK,23959.51,in_network,1.0,24.0,0.16061722481302818,0.07886732236644875
+network hospital pre approved treatment uncomplicated recovery record 11,J45.9,LOW_RISK,13783.95,in_network,4.0,102.0,0.11434401366332084,0.22822791544848872
+repeat admission high cost duplicate documents out of network prolonged stay record 38,I10,HIGH_RISK,11385.4,out_of_network,,94.0,0.4223346074500566,0.5340218719045796
+multiple claims same diagnosis conflicting documents high amount record 8,M54.5,HIGH_RISK,39228.62,in_network,2.0,29.0,0.2937798411722456,0.19745814583778842
+emergency admission complications unusual billing repeated procedure record 27,A01.1,HIGH_RISK,22180.66,out_of_network,1.0,71.0,0.4395073037337386,0.4723109260397107
+emergency admission complications unusual billing repeated procedure record 45,E11.9,HIGH_RISK,15332.74,out_of_network,0.0,74.0,0.4869166156495644,0.44858460679432977
+network hospital pre approved treatment uncomplicated recovery record 20,E11.9,LOW_RISK,25517.04,in_network,1.0,57.0,0.20286629712335746,0.012381620486018832
+multiple claims same diagnosis conflicting documents high amount record 11,N39.0,HIGH_RISK,50031.61,in_network,3.0,111.0,0.3959048976372319,0.2567716469442401
+outpatient consultation minor diagnosis standard procedure low cost record 6,M54.5,LOW_RISK,7674.01,in_network,1.0,15.0,0.1427552817193162,0.08228945285953605
+emergency admission complications unusual billing repeated procedure record 30,A01.1,HIGH_RISK,11811.73,out_of_network,0.0,,0.4287379122067277,0.42265008679829025
+outpatient consultation minor diagnosis standard procedure low cost record 46,K21.9,LOW_RISK,,in_network,2.0,12.0,0.19976676863911447,0.16562291238304808
+multiple claims same diagnosis conflicting documents high amount record 16,I10,HIGH_RISK,60092.98,out_of_network,,83.0,0.6856482385806766,0.5928278531889813
+routine follow up stable condition standard treatment no complications record 43,A01.1,LOW_RISK,31427.01,in_network,0.0,,0.20490796587491628,0.06306052108802238
+repeat admission high cost duplicate documents out of network prolonged stay record 9,K21.9,HIGH_RISK,41028.59,out_of_network,2.0,118.0,0.5759151190632539,0.547404467467223
+multiple claims same diagnosis conflicting documents high amount record 5,E11.9,HIGH_RISK,14370.19,out_of_network,3.0,65.0,0.4889481644568223,0.527401315671457
+outpatient consultation minor diagnosis standard procedure low cost record 18,M54.5,LOW_RISK,14534.13,in_network,0.0,18.0,0.1248354546687496,0.07537842674543613
+multiple claims same diagnosis conflicting documents high amount record 18,I10,HIGH_RISK,34416.71,out_of_network,2.0,54.0,0.5463183596447247,0.5447080782190895
+repeat admission high cost duplicate documents out of network prolonged stay record 30,K21.9,HIGH_RISK,27779.42,out_of_network,1.0,11.0,0.5705864173335546,0.5334912330130304
+multiple claims same diagnosis conflicting documents high amount record 12,K21.9,HIGH_RISK,36381.16,out_of_network,4.0,80.0,0.5727278207950203,0.562052976193072
+repeat admission high cost duplicate documents out of network prolonged stay record 15,J45.9,HIGH_RISK,24264.77,in_network,4.0,81.0,0.28276620588408935,0.22534746895595856
+routine follow up stable condition standard treatment no complications record 2,J45.9,LOW_RISK,31350.3,in_network,0.0,103.0,0.25268046785486226,0.16009393641334937
+routine follow up stable condition standard treatment no complications record 12,N39.0,LOW_RISK,29347.58,in_network,1.0,41.0,0.2629760306332078,0.06604911528725146
+emergency admission complications unusual billing repeated procedure record 27,A01.1,HIGH_RISK,41265.09,in_network,2.0,37.0,0.2874671954567576,0.20077686896474342
+outpatient consultation minor diagnosis standard procedure low cost record 17,K21.9,LOW_RISK,41934.1,in_network,2.0,9.0,0.19428881388558594,0.17167633208656094
+outpatient consultation minor diagnosis standard procedure low cost record 44,K21.9,LOW_RISK,11037.68,in_network,3.0,50.0,0.21188306230887405,0.14239645375907967
+routine follow up stable condition standard treatment no complications record 38,M54.5,LOW_RISK,7816.58,in_network,5.0,57.0,0.13550764480768035,0.1766653575096449
+emergency admission complications unusual billing repeated procedure record 44,K21.9,HIGH_RISK,46674.81,in_network,3.0,90.0,0.38988599035801896,0.23037058425709145
+multiple claims same diagnosis conflicting documents high amount record 36,K21.9,HIGH_RISK,51701.85,in_network,2.0,90.0,0.33474113707521275,0.290649022584617
+emergency admission complications unusual billing repeated procedure record 29,J45.9,HIGH_RISK,15346.72,out_of_network,4.0,17.0,0.5409717711752157,0.5077406363824913
+multiple claims same diagnosis conflicting documents high amount record 26,E11.9,HIGH_RISK,9672.97,out_of_network,2.0,34.0,0.39691695805220595,0.43595109582379676
+outpatient consultation minor diagnosis standard procedure low cost record 36,K21.9,LOW_RISK,28409.22,in_network,2.0,61.0,0.1744397378193084,0.11268018921461687
+network hospital pre approved treatment uncomplicated recovery record 48,J45.9,LOW_RISK,44889.58,in_network,0.0,40.0,0.2659403295559299,0.20795967671671448
+emergency admission complications unusual billing repeated procedure record 5,K21.9,HIGH_RISK,72307.06,out_of_network,2.0,4.0,0.6774922312791369,0.6047190307294895
+routine follow up stable condition standard treatment no complications record 45,M54.5,LOW_RISK,35737.78,in_network,0.0,101.0,0.19992826692758447,0.11731152328544794
+outpatient consultation minor diagnosis standard procedure low cost record 45,E11.9,LOW_RISK,21928.79,in_network,2.0,,0.21449119732395647,0.1341118025730991
+repeat admission high cost duplicate documents out of network prolonged stay record 13,N39.0,HIGH_RISK,16461.48,in_network,2.0,62.0,0.30034332503956396,0.10018400123186941
+emergency admission complications unusual billing repeated procedure record 39,J45.9,HIGH_RISK,27073.16,out_of_network,1.0,38.0,0.5118199621570347,0.4809264297954966
+multiple claims same diagnosis conflicting documents high amount record 10,K21.9,HIGH_RISK,22820.27,in_network,3.0,101.0,0.2794408375601985,0.28198086694616936
+multiple claims same diagnosis conflicting documents high amount record 1,A01.1,HIGH_RISK,15393.69,out_of_network,2.0,5.0,0.4892123547000618,0.5512488901667655
+repeat admission high cost duplicate documents out of network prolonged stay record 13,K21.9,HIGH_RISK,83018.24,out_of_network,1.0,54.0,0.7571984369385302,0.5816898063324802
+repeat admission high cost duplicate documents out of network prolonged stay record 29,E11.9,HIGH_RISK,71814.57,in_network,4.0,96.0,0.4450147946033423,0.35086815846006786
+emergency admission complications unusual billing repeated procedure record 26,E11.9,HIGH_RISK,50253.06,out_of_network,1.0,114.0,0.4872281750890499,0.5090599374012985
+emergency admission complications unusual billing repeated procedure record 31,J45.9,HIGH_RISK,16212.41,out_of_network,1.0,30.0,0.4282677166928463,0.394919019678119
+multiple claims same diagnosis conflicting documents high amount record 13,A01.1,HIGH_RISK,43056.16,in_network,3.0,78.0,0.3493549500057933,0.2698170612977307
+network hospital pre approved treatment uncomplicated recovery record 12,E11.9,LOW_RISK,38246.01,in_network,0.0,23.0,0.19064253322554467,0.17036631331154067
+multiple claims same diagnosis conflicting documents high amount record 17,I10,HIGH_RISK,34317.14,in_network,4.0,14.0,0.2983879084336786,0.2827072186274476
+routine follow up stable condition standard treatment no complications record 40,A01.1,LOW_RISK,53493.52,in_network,0.0,43.0,0.26160930175714603,0.1393654423039248
+emergency admission complications unusual billing repeated procedure record 26,E11.9,HIGH_RISK,38156.6,in_network,0.0,106.0,0.2891647903325394,0.11709103935924293
+multiple claims same diagnosis conflicting documents high amount record 15,M54.5,HIGH_RISK,40417.08,out_of_network,0.0,,0.5379341463624252,0.5188225454298464
+outpatient consultation minor diagnosis standard procedure low cost record 48,M54.5,LOW_RISK,38188.83,in_network,0.0,59.0,0.2552717458596545,0.13949419637043636
+network hospital pre approved treatment uncomplicated recovery record 23,K21.9,LOW_RISK,32449.34,in_network,1.0,34.0,0.2544041698575445,0.1266447722770112
+multiple claims same diagnosis conflicting documents high amount record 35,K21.9,HIGH_RISK,10087.11,out_of_network,0.0,17.0,0.38742262188633003,0.35604432261722485
+emergency admission complications unusual billing repeated procedure record 6,N39.0,HIGH_RISK,28169.4,in_network,4.0,33.0,0.28921529496185144,0.23163184904121187
+multiple claims same diagnosis conflicting documents high amount record 41,I10,HIGH_RISK,19813.02,out_of_network,3.0,19.0,0.448250238125931,0.5800667814413275
+repeat admission high cost duplicate documents out of network prolonged stay record 18,J45.9,HIGH_RISK,13307.56,out_of_network,1.0,23.0,0.33695212460998314,0.4115551318116982
+repeat admission high cost duplicate documents out of network prolonged stay record 48,N39.0,HIGH_RISK,67846.23,in_network,0.0,82.0,0.35161684396768894,0.21590100312640365
+multiple claims same diagnosis conflicting documents high amount record 31,M54.5,HIGH_RISK,69629.77,in_network,1.0,16.0,0.38843063707413067,0.2390410300716917
+emergency admission complications unusual billing repeated procedure record 16,,HIGH_RISK,56815.89,out_of_network,0.0,6.0,0.6206907728834752,0.5556174677558419
+emergency admission complications unusual billing repeated procedure record 8,A01.1,HIGH_RISK,30957.4,out_of_network,1.0,65.0,0.556537776895772,0.5339231350718084
+multiple claims same diagnosis conflicting documents high amount record 27,M54.5,HIGH_RISK,56547.93,out_of_network,2.0,35.0,0.6797826886801588,0.5600890837892232
+outpatient consultation minor diagnosis standard procedure low cost record 21,A01.1,LOW_RISK,27082.13,in_network,0.0,55.0,0.14569606037373078,0.0342456263393941
+repeat admission high cost duplicate documents out of network prolonged stay record 14,E11.9,HIGH_RISK,30077.68,out_of_network,2.0,17.0,0.4989980386171493,0.5071588500017444
+outpatient consultation minor diagnosis standard procedure low cost record 9,,LOW_RISK,14743.99,in_network,2.0,25.0,0.20211821818405024,0.16967398449222848
+repeat admission high cost duplicate documents out of network prolonged stay record 8,K21.9,HIGH_RISK,33468.01,in_network,1.0,53.0,0.33481452177260457,0.12299481060511806
+multiple claims same diagnosis conflicting documents high amount record 31,N39.0,HIGH_RISK,27811.71,in_network,2.0,83.0,0.2933988147627523,0.1356557304170714
+emergency admission complications unusual billing repeated procedure record 28,N39.0,HIGH_RISK,,out_of_network,1.0,50.0,0.4685344644068168,0.3862325206485794
+outpatient consultation minor diagnosis standard procedure low cost record 11,A01.1,LOW_RISK,26156.2,in_network,3.0,65.0,0.23504269594201616,0.2612389225206428
+routine follow up stable condition standard treatment no complications record 20,A01.1,LOW_RISK,25748.94,,1.0,63.0,0.167913472658667,0.16039101139857187
+repeat admission high cost duplicate documents out of network prolonged stay record 8,M54.5,HIGH_RISK,72305.73,out_of_network,0.0,32.0,0.6646731783299232,0.5911483323907584
+outpatient consultation minor diagnosis standard procedure low cost record 38,A01.1,LOW_RISK,43994.39,in_network,0.0,34.0,0.20797013772436498,0.17556420878188717
+outpatient consultation minor diagnosis standard procedure low cost record 28,A01.1,LOW_RISK,27073.08,in_network,2.0,51.0,0.2217583150851052,0.18482918212461125
+outpatient consultation minor diagnosis standard procedure low cost record 27,A01.1,LOW_RISK,30848.18,in_network,3.0,4.0,0.26437883019922565,0.19188314270017537

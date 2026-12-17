@@ -33,7 +33,7 @@ function recordedReview(overrides: Partial<HumanReview> = {}): HumanReview {
     overturned: false,
     recorded_at: "2026-01-01T11:00:00+00:00",
     review_notes: null,
-    reward_signal: null,
+    reward_signal: 1,
     system_reasoning: "Original reasoning.",
     system_assessment: null,
     ...overrides,
@@ -108,7 +108,7 @@ describe("ReviewPage", () => {
     expect(await screen.findByText(/AI decision overturned/)).toBeInTheDocument();
   });
 
-  it("shows conflict guidance when no AI decision exists in the backend process", async () => {
+  it("shows conflict guidance when no AI decision is available for the claim", async () => {
     const user = userEvent.setup();
     listMock.mockResolvedValue([]);
     submitMock.mockRejectedValue(
@@ -126,16 +126,17 @@ describe("ReviewPage", () => {
     await user.click(screen.getByRole("button", { name: /record review/i }));
 
     expect(
-      await screen.findByText(/No AI decision is stored for this claim/i),
+      await screen.findByText(/An AI decision is not available for this claim yet/i),
     ).toBeInTheDocument();
   });
 
-  it("lists recorded reviews returned by the backend", async () => {
+  it("lists recorded reviews for the claim", async () => {
     listMock.mockResolvedValue([
       recordedReview({
         reviewer_action: "OVERRIDE",
         reviewer_verdict: "REJECT",
         overturned: true,
+        reward_signal: -1,
         review_notes: "Escalation misapplied.",
       }),
     ]);
@@ -145,7 +146,7 @@ describe("ReviewPage", () => {
 
     expect(await screen.findByText(/Escalation misapplied\./)).toBeInTheDocument();
     expect(screen.getByText("Overturned")).toBeInTheDocument();
-    expect(screen.getByText(/reward_signal: null/)).toBeInTheDocument();
+    expect(screen.getByText(/reward_signal: -1/)).toBeInTheDocument();
   });
 
   it("blocks review when the claim has no assessment result", () => {

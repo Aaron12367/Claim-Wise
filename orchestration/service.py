@@ -129,7 +129,8 @@ class ClaimWorkflowService:
             )
         if verdict not in ALLOWED_VERDICTS:
             raise InvalidReviewError(
-                "reviewer_verdict must be APPROVE, REJECT, or ESCALATE_FOR_APPEAL"
+                "reviewer_verdict must be APPROVE, REJECT, ESCALATE_FOR_APPEAL, "
+                "or INSUFFICIENT_INFO"
             )
 
         notes = review_notes.strip() if isinstance(review_notes, str) else None
@@ -150,6 +151,7 @@ class ClaimWorkflowService:
                 "AI verdict"
             )
 
+        reward_signal = 1.0 if action == REVIEWER_CONFIRM else -1.0
         record = HumanReviewRecord(
             claim_id=decision.claim_id,
             system_verdict=decision.verdict,
@@ -158,18 +160,47 @@ class ClaimWorkflowService:
             overturned=action == REVIEWER_OVERRIDE,
             recorded_at=datetime.now(timezone.utc).isoformat(),
             review_notes=notes,
-            reward_signal=None,
+            reward_signal=reward_signal,
             system_reasoning=decision.reasoning,
             system_assessment=dict(decision.assessment),
         )
         self._review_store.add(record)
+        self._update_routing_feedback(decision, reward_signal)
         return record
+
+    def _update_routing_feedback(
+        self, decision: ClaimDecision, reward_signal: float
+    ) -> None:
+        """Feed reviewer agreement to the retrieval bandit, when present.
+
+        Only the retrieval strategy (focused vs expanded query) is learned.
+        This never changes a verdict and never updates the ML models.
+        """
+        feedback = getattr(self.policy, "feedback", None)
+        update = getattr(feedback, "update", None)
+        if not callable(update):
+            return
+        compliance = decision.assessment.get("compliance")
+        if not isinstance(compliance, Mapping):
+            return
+        routing = compliance.get("routing_feedback")
+        if not isinstance(routing, Mapping):
+            return
+        strategy = routing.get("strategy")
+        context = routing.get("context")
+        if isinstance(strategy, str) and isinstance(context, str):
+            update(decision.claim_id, context, strategy, reward_signal)
 
     def reviews_for(self, claim_id: str) -> list[HumanReviewRecord]:
         return self._review_store.for_claim(claim_id)
 
     def feedback_summary(self) -> dict[str, Any]:
-        return self._review_store.summary()
+        summary = dict(self._review_store.summary())
+        feedback = getattr(self.policy, "feedback", None)
+        snapshot = getattr(feedback, "snapshot", None)
+        if callable(snapshot):
+            summary["routing_feedback"] = snapshot()
+        return summary
 
 
 __all__ = ["ClaimWorkflowService"]

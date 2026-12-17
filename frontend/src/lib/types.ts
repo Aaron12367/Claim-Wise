@@ -4,7 +4,18 @@
  * computes or fabricates scores or verdicts.
  */
 
-export type Verdict = "APPROVE" | "REJECT" | "ESCALATE_FOR_APPEAL";
+export type Verdict =
+  | "APPROVE"
+  | "REJECT"
+  | "ESCALATE_FOR_APPEAL"
+  | "INSUFFICIENT_INFO";
+
+export type RejectionReason =
+  | "NON_DISCLOSURE"
+  | "MISSING_DOCUMENTS"
+  | "NON_NETWORK"
+  | "NO_POLICY_REFERENCE"
+  | "OTHER";
 export type ReviewerAction = "CONFIRM" | "OVERRIDE";
 
 export interface ErrorDetail {
@@ -45,12 +56,19 @@ export interface ClaimSubmission {
   assessment: ClaimAssessment | null;
 }
 
-/** Structured features accepted by the assessment endpoint. */
+/** Payload accepted by the assessment endpoint. Legacy model features are
+ * optional for backward compatibility with previously stored browser claims;
+ * new submissions use the health rejection-review fields. */
 export interface AssessmentFeatures {
-  network_status: string;
-  claim_history: number;
-  policy_tenure: number;
+  network_status?: string | null;
+  claim_history?: number | null;
+  policy_tenure?: number | null;
   claim_text: string | null;
+  rejection_reason?: RejectionReason | null;
+  rejection_date?: string | null;
+  continuous_coverage_months?: number | null;
+  established_fraud?: boolean | null;
+  policy_reference_in_denial?: boolean | null;
 }
 
 export interface RetrievedChunk {
@@ -78,6 +96,10 @@ export interface ComplianceResult {
     status: ComplianceStatus;
     reasoning: string;
   };
+  routing_feedback?: {
+    strategy: string;
+    context: string;
+  } | null;
 }
 
 export interface ClaimAssessment {
@@ -109,7 +131,7 @@ export interface HumanReview {
   overturned: boolean;
   recorded_at: string;
   review_notes: string | null;
-  reward_signal: null;
+  reward_signal: number | null;
   system_reasoning: string | null;
   system_assessment: Record<string, unknown> | null;
 }
@@ -125,9 +147,11 @@ export interface ClaimFormValues {
   claimAmount: string;
   diagnosisCode: string;
   policyId: string;
-  networkStatus: string;
-  claimHistory: string;
-  policyTenure: string;
+  rejectionReason: RejectionReason | "";
+  rejectionDate: string;
+  continuousCoverageMonths: string;
+  establishedFraud: "" | "true" | "false";
+  policyReferenceInDenial: "" | "true" | "false";
   claimText: string;
 }
 
@@ -135,9 +159,11 @@ export const EMPTY_CLAIM_FORM: ClaimFormValues = {
   claimAmount: "",
   diagnosisCode: "",
   policyId: "",
-  networkStatus: "",
-  claimHistory: "",
-  policyTenure: "",
+  rejectionReason: "",
+  rejectionDate: "",
+  continuousCoverageMonths: "",
+  establishedFraud: "",
+  policyReferenceInDenial: "",
   claimText: "",
 };
 
@@ -145,6 +171,7 @@ export const VERDICT_LABELS: Record<Verdict, string> = {
   APPROVE: "Approved",
   REJECT: "Rejected",
   ESCALATE_FOR_APPEAL: "Escalate for appeal",
+  INSUFFICIENT_INFO: "Insufficient information",
 };
 
 export const VERDICT_OPTIONS: { value: Verdict; label: string }[] = [
@@ -153,5 +180,9 @@ export const VERDICT_OPTIONS: { value: Verdict; label: string }[] = [
   {
     value: "ESCALATE_FOR_APPEAL",
     label: "ESCALATE_FOR_APPEAL — further review",
+  },
+  {
+    value: "INSUFFICIENT_INFO",
+    label: "INSUFFICIENT_INFO — more information needed",
   },
 ];

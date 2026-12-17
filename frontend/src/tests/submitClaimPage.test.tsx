@@ -35,9 +35,13 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/claim amount/i), "25000.00");
   await user.type(screen.getByLabelText(/diagnosis code/i), "A01.1");
   await user.type(screen.getByLabelText(/policy id/i), "POLICY-EXAMPLE-001");
-  await user.type(screen.getByLabelText(/network status/i), "in_network");
-  await user.type(screen.getByLabelText(/claim history/i), "0");
-  await user.type(screen.getByLabelText(/policy tenure/i), "60");
+  await user.selectOptions(
+    screen.getByLabelText(/rejection reason/i),
+    "MISSING_DOCUMENTS",
+  );
+  fireEvent.change(screen.getByLabelText(/rejection date/i), {
+    target: { value: "2025-01-15" },
+  });
 }
 
 function pdfFile() {
@@ -49,7 +53,7 @@ describe("SubmitClaimPage", () => {
     const user = userEvent.setup();
     renderSubmitPage();
 
-    await user.click(screen.getByRole("button", { name: /submit and assess/i }));
+    await user.click(screen.getByRole("button", { name: /submit claim/i }));
 
     expect(await screen.findByText("Claim amount is required.")).toBeInTheDocument();
     expect(screen.getByText("Diagnosis code is required.")).toBeInTheDocument();
@@ -76,7 +80,7 @@ describe("SubmitClaimPage", () => {
 
     await fillRequiredFields(user);
     await user.upload(screen.getByLabelText(/upload documents/i), pdfFile());
-    await user.click(screen.getByRole("button", { name: /submit and assess/i }));
+    await user.click(screen.getByRole("button", { name: /submit claim/i }));
 
     await waitFor(() => {
       expect(submitMock).toHaveBeenCalledTimes(1);
@@ -89,10 +93,15 @@ describe("SubmitClaimPage", () => {
 
     await waitFor(() => {
       expect(assessMock).toHaveBeenCalledWith("claim-test-001", {
-        network_status: "in_network",
-        claim_history: 0,
-        policy_tenure: 60,
+        network_status: null,
+        claim_history: null,
+        policy_tenure: null,
         claim_text: null,
+        rejection_reason: "MISSING_DOCUMENTS",
+        rejection_date: "2025-01-15",
+        continuous_coverage_months: null,
+        established_fraud: null,
+        policy_reference_in_denial: null,
       });
     });
 
@@ -118,7 +127,7 @@ describe("SubmitClaimPage", () => {
 
     await fillRequiredFields(user);
     await user.upload(screen.getByLabelText(/upload documents/i), pdfFile());
-    await user.click(screen.getByRole("button", { name: /submit and assess/i }));
+    await user.click(screen.getByRole("button", { name: /submit claim/i }));
 
     expect(await screen.findByText("RESULT PAGE")).toBeInTheDocument();
 
@@ -128,7 +137,7 @@ describe("SubmitClaimPage", () => {
     expect(stored[0].assessmentError?.status).toBe(503);
   });
 
-  it("shows backend validation details mapped onto the form", async () => {
+  it("shows validation details mapped onto the form", async () => {
     const user = userEvent.setup();
     submitMock.mockRejectedValue(
       new ApiError(422, "VALIDATION_ERROR", "Claim request validation failed.", {
@@ -140,7 +149,7 @@ describe("SubmitClaimPage", () => {
 
     await fillRequiredFields(user);
     await user.upload(screen.getByLabelText(/upload documents/i), pdfFile());
-    await user.click(screen.getByRole("button", { name: /submit and assess/i }));
+    await user.click(screen.getByRole("button", { name: /submit claim/i }));
 
     expect(
       await screen.findByText("Amount is invalid on the server."),

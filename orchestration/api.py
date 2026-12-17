@@ -53,10 +53,7 @@ def _claim_input_from_record(record, payload: ClaimAssessmentRequest) -> dict:
         "claim_amount": float(record.claim_amount),
         "diagnosis_code": record.diagnosis_code,
         "policy_id": record.policy_id,
-        "network_status": payload.network_status,
-        "claim_history": payload.claim_history,
-        "policy_tenure": payload.policy_tenure,
-        "claim_text": payload.claim_text,
+        **payload.model_dump(mode="json"),
     }
 
 

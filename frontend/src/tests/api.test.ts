@@ -81,12 +81,7 @@ describe("API client", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`${API_BASE_URL}/api/v1/claims/claim-1/assessment`);
     expect(init.headers).toEqual({ "Content-Type": "application/json" });
-    expect(JSON.parse(init.body as string)).toEqual({
-      network_status: "in_network",
-      claim_history: 0,
-      policy_tenure: 60,
-      claim_text: "routine follow up stable condition",
-    });
+    expect(JSON.parse(init.body as string)).toEqual(SAMPLE_FEATURES);
   });
 
   it("submits a human review and lists reviews", async () => {
@@ -101,7 +96,7 @@ describe("API client", () => {
           overturned: true,
           recorded_at: "2026-01-01T00:00:00Z",
           review_notes: null,
-          reward_signal: null,
+          reward_signal: -1,
           system_reasoning: null,
           system_assessment: null,
         }),
@@ -158,7 +153,7 @@ describe("API client", () => {
     });
   });
 
-  it("reports unreachable backends as a network error", async () => {
+  it("reports unreachable services as a network error", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
 
     const error = await assessClaim("claim-1", SAMPLE_FEATURES).catch(
@@ -168,7 +163,7 @@ describe("API client", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(0);
     expect((error as ApiError).code).toBe("NETWORK_ERROR");
-    expect(describeApiError(error).message).toMatch(/Cannot reach the backend/);
+    expect(describeApiError(error).message).toMatch(/temporarily unavailable/i);
   });
 
   it("adds guidance to 503 responses", () => {
@@ -179,7 +174,7 @@ describe("API client", () => {
         "The claim assessment workflow is not available.",
       ),
     );
-    expect(described.message).toMatch(/may not be configured/);
+    expect(described.message).toMatch(/not available right now/i);
   });
 
   it("rejects unexpected success payloads", async () => {

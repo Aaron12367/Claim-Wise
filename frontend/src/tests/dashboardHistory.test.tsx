@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -12,18 +12,9 @@ import {
   seedClaims,
 } from "./testUtils";
 
-vi.mock("../lib/api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../lib/api")>();
-  return { ...actual, checkHealth: vi.fn() };
-});
-
-import { checkHealth } from "../lib/api";
-
-const healthMock = vi.mocked(checkHealth);
-
 function claimWithVerdict(
   claimId: string,
-  verdict: "APPROVE" | "REJECT" | "ESCALATE_FOR_APPEAL",
+  verdict: "APPROVE" | "REJECT" | "ESCALATE_FOR_APPEAL" | "INSUFFICIENT_INFO",
   policyId: string,
 ) {
   return makeStoredClaim({
@@ -74,54 +65,49 @@ describe("HistoryPage", () => {
     expect(screen.getByText("No matching claims")).toBeInTheDocument();
   });
 
-  it("explains the browser-local history limitation when empty", () => {
+  it("explains the history view when empty", () => {
     renderRoutes("/history", [{ path: "/history", element: <HistoryPage /> }]);
 
     expect(screen.getByText("No claims in this browser")).toBeInTheDocument();
-    expect(screen.getByText(/browser-local snapshots/i)).toBeInTheDocument();
+    expect(screen.getByText(/Claims filed from another device or browser/i)).toBeInTheDocument();
   });
 });
 
 describe("DashboardPage", () => {
-  it("shows backend status and aggregates verdict counts", async () => {
-    healthMock.mockResolvedValue({
-      service: "AI Claim Fighter API",
-      version: "0.1.0",
-      environment: "test",
-      timestamp: "2026-01-01T00:00:00Z",
-    });
+  it("aggregates verdict counts and links to claim history", () => {
     seedClaims([
       claimWithVerdict("claim-a", "APPROVE", "POLICY-A"),
       claimWithVerdict("claim-b", "REJECT", "POLICY-B"),
       claimWithVerdict("claim-c", "ESCALATE_FOR_APPEAL", "POLICY-C"),
+      claimWithVerdict("claim-d", "INSUFFICIENT_INFO", "POLICY-D"),
     ]);
 
     renderRoutes("/", [{ path: "/", element: <DashboardPage /> }]);
 
-    expect(await screen.findByText("Backend connected")).toBeInTheDocument();
-    expect(screen.getByText(/AI Claim Fighter API/)).toBeInTheDocument();
-
     const totalCard = screen.getByText("Total claims").closest(".kpi");
     expect(totalCard).not.toBeNull();
-    expect(within(totalCard as HTMLElement).getByText("3")).toBeInTheDocument();
+    expect(within(totalCard as HTMLElement).getByText("4")).toBeInTheDocument();
 
     const summary = screen.getByLabelText("Claim summary");
+    const insufficientCard = within(summary).getByText("Insufficient info").closest(".kpi");
+    expect(insufficientCard).not.toBeNull();
+    expect(within(insufficientCard as HTMLElement).getByText("1")).toBeInTheDocument();
+
     const approvedCard = within(summary).getByText("Approved").closest(".kpi");
     expect(approvedCard).not.toBeNull();
     expect(within(approvedCard as HTMLElement).getByText("1")).toBeInTheDocument();
 
-    expect(screen.getByText("Recent claims")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /view all/i })).toBeInTheDocument();
+    expect(screen.queryByText("Recent claims")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /browse claim history/i })).toHaveAttribute("href", "/history");
   });
 
-  it("reports an unavailable backend", async () => {
-    healthMock.mockRejectedValue(
-      new Error("Cannot reach the backend. Check that the FastAPI server is running."),
-    );
-
+  it("renders an empty state when there is no local history", () => {
     renderRoutes("/", [{ path: "/", element: <DashboardPage /> }]);
 
-    expect(await screen.findByText("Backend unavailable")).toBeInTheDocument();
-    expect(screen.getByText(/Cannot reach the backend/)).toBeInTheDocument();
+    expect(screen.getByText("Total claims")).toBeInTheDocument();
+    expect(screen.queryByText(/backend/i)).not.toBeInTheDocument();
+    const totalCard = screen.getByText("Total claims").closest(".kpi");
+    expect(within(totalCard as HTMLElement).getByText("0")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /submit a claim/i })).toHaveAttribute("href", "/claims/new");
   });
 });

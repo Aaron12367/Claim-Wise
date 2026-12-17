@@ -30,6 +30,44 @@ export function formatAmount(value: number | string): string {
   }).format(number);
 }
 
+const TECHNICAL_REASONING =
+  /naive bayes|decision_tree|xgboost|risk_score|fraud_score|classification=|confidence=|retrieval_status|compliance_status|routing stage|model outputs|configured (?:rejection|approval) policy|confident-approval labels|first-pass/i;
+
+/**
+ * Strip legacy algorithmic/debug sentences from stored decision reasoning so
+ * policyholders only see the human conclusion. Model scores remain available
+ * on the separate AI Analysis view for reviewers.
+ */
+export function userFacingReasoning(
+  reasoning: string,
+  verdict?: Verdict | null,
+): string {
+  const withoutPrefix = reasoning
+    .trim()
+    .replace(/^(APPROVE|REJECT|ESCALATE_FOR_APPEAL|INSUFFICIENT_INFO)\s*:\s*/i, "");
+  const kept = withoutPrefix
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => sentence.trim() && !TECHNICAL_REASONING.test(sentence))
+    .join(" ")
+    .trim();
+
+  if (kept) {
+    return kept;
+  }
+  switch (verdict) {
+    case "ESCALATE_FOR_APPEAL":
+      return "The claim is escalated for human review. See the citations and next steps below.";
+    case "APPROVE":
+      return "The claim was approved. See the citations and next steps below.";
+    case "REJECT":
+      return "The claim was rejected. See the citations and next steps below.";
+    case "INSUFFICIENT_INFO":
+      return "More information is needed before a conclusion can be supported.";
+    default:
+      return "The assessment completed. See the citations and next steps below.";
+  }
+}
+
 export function formatScore(value: number | null | undefined): string {
   if (value === null || value === undefined) {
     return "Not calculated";
@@ -45,6 +83,8 @@ export function verdictLabel(verdict: Verdict | null | undefined): string {
       return "Rejected";
     case "ESCALATE_FOR_APPEAL":
       return "Escalate for appeal";
+    case "INSUFFICIENT_INFO":
+      return "Insufficient information";
     default:
       return "Not assessed";
   }
@@ -52,7 +92,7 @@ export function verdictLabel(verdict: Verdict | null | undefined): string {
 
 export function verdictTone(
   verdict: Verdict | null | undefined,
-): "approve" | "reject" | "escalate" | "neutral" {
+): "approve" | "reject" | "escalate" | "insufficient" | "neutral" {
   switch (verdict) {
     case "APPROVE":
       return "approve";
@@ -60,6 +100,8 @@ export function verdictTone(
       return "reject";
     case "ESCALATE_FOR_APPEAL":
       return "escalate";
+    case "INSUFFICIENT_INFO":
+      return "insufficient";
     default:
       return "neutral";
   }

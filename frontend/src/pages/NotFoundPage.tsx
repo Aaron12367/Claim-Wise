@@ -6,7 +6,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 export function NotFoundPage() {
   return (
     <div className="page page--narrow">
-      <PageHeader eyebrow="404" title="Page not found" />
+      <PageHeader title="Page not found" />
       <EmptyState
         title="That page does not exist"
         description="The link may be outdated. Return to the dashboard to continue."

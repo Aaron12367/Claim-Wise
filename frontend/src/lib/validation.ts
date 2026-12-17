@@ -48,25 +48,48 @@ export function validateClaimForm(values: ClaimFormValues): FieldErrors {
       "Use letters, digits, dots, underscores, slashes, or hyphens (max 64 characters).";
   }
 
-  const network = values.networkStatus.trim();
-  if (!network) {
-    errors.networkStatus = "Network status is required for the assessment.";
-  } else if (network.length > 64) {
-    errors.networkStatus = "Network status must be at most 64 characters.";
+  if (!values.rejectionReason) {
+    errors.rejectionReason = "Rejection reason is required.";
   }
 
-  const history = values.claimHistory.trim();
-  if (!history) {
-    errors.claimHistory = "Claim history is required for the assessment.";
-  } else if (!Number.isFinite(Number(history)) || Number(history) < 0) {
-    errors.claimHistory = "Enter a non-negative number.";
+  const rejectionDate = values.rejectionDate.trim();
+  if (!rejectionDate) {
+    errors.rejectionDate = "Rejection date is required.";
+  } else {
+    const parsed = new Date(`${rejectionDate}T00:00:00Z`);
+    if (Number.isNaN(parsed.getTime())) {
+      errors.rejectionDate = "Enter a valid rejection date.";
+    } else if (parsed.getTime() > Date.now()) {
+      errors.rejectionDate = "Rejection date cannot be in the future.";
+    }
   }
 
-  const tenure = values.policyTenure.trim();
-  if (!tenure) {
-    errors.policyTenure = "Policy tenure is required for the assessment.";
-  } else if (!Number.isFinite(Number(tenure)) || Number(tenure) < 0) {
-    errors.policyTenure = "Enter a non-negative number.";
+  if (values.rejectionReason === "NON_DISCLOSURE") {
+    const months = values.continuousCoverageMonths.trim();
+    if (!months) {
+      errors.continuousCoverageMonths =
+        "Continuous coverage in months is required for a non-disclosure rejection.";
+    } else if (!/^\d+$/.test(months) || Number(months) > 1200) {
+      errors.continuousCoverageMonths = "Enter whole months from 0 to 1,200.";
+    }
+    if (!values.establishedFraud) {
+      errors.establishedFraud =
+        "State whether fraud has been established; a model score is not enough.";
+    }
+  } else if (
+    values.continuousCoverageMonths.trim() &&
+    (!/^\d+$/.test(values.continuousCoverageMonths.trim()) ||
+      Number(values.continuousCoverageMonths) > 1200)
+  ) {
+    errors.continuousCoverageMonths = "Enter whole months from 0 to 1,200.";
+  }
+
+  if (
+    values.rejectionReason === "NO_POLICY_REFERENCE" &&
+    !values.policyReferenceInDenial
+  ) {
+    errors.policyReferenceInDenial =
+      "Confirm whether the rejection letter cites specific policy terms.";
   }
 
   if (values.claimText.length > 10000) {

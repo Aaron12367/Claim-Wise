@@ -1,10 +1,10 @@
-"""Human-review feedback storage (CONTRACTS.md Section 10).
+"""Human-review feedback storage.
 
 Review records preserve the original AI verdict, the reviewer's verdict, whether
-the decision was overturned, and optional notes. They are stored append-only so
-a future routing-policy improvement process can consume them. No reward
-function, RL algorithm, automatic retraining, or policy update is implemented
-here.
+the decision was overturned, optional notes, and a bounded reviewer-agreement
+reward (+1 for CONFIRM, -1 for OVERRIDE). The reward is consumed only by the
+narrow retrieval-strategy bandit in ``orchestration.routing_feedback``; it does
+not retrain the ML models or learn verdicts.
 """
 
 from __future__ import annotations
@@ -45,8 +45,8 @@ class HumanReviewRecord:
     """Audit record for one human review.
 
     ``system_verdict`` and ``overturned`` are the original AI decision and the
-    computed review outcome. ``reward_signal`` remains ``None`` because no
-    reward function has been approved.
+    computed review outcome. ``reward_signal`` is reviewer agreement with the
+    system verdict. Legacy records without a reward remain ``None``.
     """
 
     claim_id: str
@@ -56,14 +56,12 @@ class HumanReviewRecord:
     overturned: bool
     recorded_at: str
     review_notes: str | None = None
-    reward_signal: None = None
+    reward_signal: float | None = None
     system_reasoning: str | None = None
     system_assessment: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        payload = asdict(self)
-        payload["reward_signal"] = None
-        return payload
+        return asdict(self)
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> "HumanReviewRecord":
@@ -102,6 +100,14 @@ class HumanReviewRecord:
         if notes is not None and not isinstance(notes, str):
             raise ReviewStoreError("review_notes must be a string or null")
 
+        reward = payload.get("reward_signal")
+        if reward is not None:
+            if isinstance(reward, bool) or not isinstance(reward, (int, float)):
+                raise ReviewStoreError("reward_signal must be a number or null")
+            reward = float(reward)
+            if reward != reward or reward in (float("inf"), float("-inf")) or not -1.0 <= reward <= 1.0:
+                raise ReviewStoreError("reward_signal must be finite and between -1 and 1")
+
         return cls(
             claim_id=str(payload["claim_id"]),
             system_verdict=system_verdict,
@@ -110,7 +116,7 @@ class HumanReviewRecord:
             overturned=bool(payload["overturned"]),
             recorded_at=str(payload["recorded_at"]),
             review_notes=notes,
-            reward_signal=None,
+            reward_signal=reward,
             system_reasoning=(
                 str(payload["system_reasoning"])
                 if payload.get("system_reasoning") is not None
@@ -135,6 +141,9 @@ class HumanReviewStore(Protocol):
 
 
 def _summarize(records: list[HumanReviewRecord]) -> dict[str, Any]:
+    rewards = [
+        record.reward_signal for record in records if record.reward_signal is not None
+    ]
     return {
         "total": len(records),
         "confirmed": sum(1 for record in records if not record.overturned),
@@ -145,6 +154,7 @@ def _summarize(records: list[HumanReviewRecord]) -> dict[str, Any]:
         "by_reviewer_verdict": dict(
             Counter(record.reviewer_verdict for record in records)
         ),
+        "mean_reward_signal": (sum(rewards) / len(rewards)) if rewards else None,
     }
 
 

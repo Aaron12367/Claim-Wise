@@ -73,7 +73,7 @@ export function ReviewList({ claimId, refreshKey }: ReviewListProps) {
             {review.review_notes ? ` · ${review.review_notes}` : ""}
           </p>
           <p className="review-item__meta muted">
-            reward_signal: {review.reward_signal === null ? "null (not implemented)" : "—"}
+            reward_signal: {review.reward_signal === null ? "not recorded" : review.reward_signal}
           </p>
         </li>
       ))}

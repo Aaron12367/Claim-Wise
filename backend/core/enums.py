@@ -9,6 +9,7 @@ class Verdict(str, Enum):
     APPROVE = "APPROVE"
     REJECT = "REJECT"
     ESCALATE_FOR_APPEAL = "ESCALATE_FOR_APPEAL"
+    INSUFFICIENT_INFO = "INSUFFICIENT_INFO"
 
 
 class ProcessingStatus(str, Enum):

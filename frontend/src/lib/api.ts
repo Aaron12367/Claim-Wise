@@ -65,7 +65,7 @@ export function describeApiError(error: unknown): DescribedError {
   if (error instanceof ApiError) {
     let message = error.message;
     if (error.status === 503) {
-      message = `${message} The assessment workflow may not be configured on the backend.`;
+      message = `${message} The assessment service is not available right now.`;
     } else if (error.status === 0) {
       message = error.message;
     }
@@ -117,7 +117,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     throw new ApiError(
       0,
       "NETWORK_ERROR",
-      "Cannot reach the backend. Check that the FastAPI server is running and that VITE_API_BASE_URL is correct.",
+      "The service is temporarily unavailable. Please try again in a moment.",
     );
   }
 
@@ -136,7 +136,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     throw new ApiError(
       response.status,
       error?.code ?? `HTTP_${response.status}`,
-      error?.message ?? `The backend returned HTTP ${response.status}.`,
+      error?.message ?? `The service returned an error (HTTP ${response.status}).`,
       error?.details ?? null,
     );
   }
@@ -146,7 +146,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     throw new ApiError(
       response.status,
       "INVALID_RESPONSE",
-      "The backend returned an unexpected response shape.",
+      "The service returned an unexpected response.",
     );
   }
   return envelope.data as T;
@@ -185,10 +185,17 @@ export async function assessClaim(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        network_status: features.network_status.trim(),
-        claim_history: Number(features.claim_history),
-        policy_tenure: Number(features.policy_tenure),
+        network_status: features.network_status?.trim()
+          ? features.network_status.trim()
+          : null,
+        claim_history: features.claim_history ?? null,
+        policy_tenure: features.policy_tenure ?? null,
         claim_text: features.claim_text?.trim() ? features.claim_text.trim() : null,
+        rejection_reason: features.rejection_reason ?? null,
+        rejection_date: features.rejection_date ?? null,
+        continuous_coverage_months: features.continuous_coverage_months ?? null,
+        established_fraud: features.established_fraud ?? null,
+        policy_reference_in_denial: features.policy_reference_in_denial ?? null,
       }),
       signal,
     },

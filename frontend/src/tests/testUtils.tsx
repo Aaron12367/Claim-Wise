@@ -11,10 +11,15 @@ import type {
 } from "../lib/types";
 
 export const SAMPLE_FEATURES: AssessmentFeatures = {
-  network_status: "in_network",
-  claim_history: 0,
-  policy_tenure: 60,
+  network_status: null,
+  claim_history: null,
+  policy_tenure: null,
   claim_text: "routine follow up stable condition",
+  rejection_reason: "MISSING_DOCUMENTS",
+  rejection_date: "2025-01-15",
+  continuous_coverage_months: null,
+  established_fraud: null,
+  policy_reference_in_denial: null,
 };
 
 export function makeSubmission(

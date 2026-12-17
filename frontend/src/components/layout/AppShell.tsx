@@ -1,109 +1,134 @@
-import { useState, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
-import { API_BASE_URL } from "../../lib/api";
+import { useTheme } from "../../context/ThemeContext";
+import { IntroScreen } from "../intro/IntroScreen";
 import {
   DashboardIcon,
   HistoryIcon,
-  MenuIcon,
   PlusIcon,
+  ReviewIcon,
+  ScaleIcon,
   ShieldIcon,
 } from "./icons";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Dashboard", icon: <DashboardIcon />, end: true },
-  { to: "/claims/new", label: "New claim", icon: <PlusIcon />, end: false },
-  { to: "/history", label: "Claim history", icon: <HistoryIcon />, end: false },
+  { to: "/", label: "Dashboard", icon: <DashboardIcon />, match: (p: string) => p === "/" },
+  {
+    to: "/claims/new",
+    label: "Submit a claim",
+    icon: <PlusIcon />,
+    match: (p: string) => p.startsWith("/claims/new"),
+  },
+  {
+    to: "/decision",
+    label: "Decision Report",
+    icon: <ScaleIcon />,
+    match: (p: string) =>
+      p === "/decision" ||
+      (p.startsWith("/claims/") &&
+        !p.startsWith("/claims/new") &&
+        !p.endsWith("/analysis") &&
+        !p.endsWith("/review")),
+  },
+  {
+    to: "/history",
+    label: "Claim History",
+    icon: <HistoryIcon />,
+    match: (p: string) => p.startsWith("/history"),
+  },
+  {
+    to: "/review",
+    label: "Human Review",
+    icon: <ReviewIcon />,
+    match: (p: string) => p === "/review" || p.endsWith("/review"),
+  },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
 
   return (
     <div className="shell">
+      <IntroScreen />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
 
-      <div
-        className={`shell__backdrop ${menuOpen ? "is-visible" : ""}`}
-        onClick={() => setMenuOpen(false)}
-        aria-hidden="true"
-      />
+      <header className="shell__bar">
+        <div className="shell__bar-inner">
+          <a className="shell__brand" href="/" aria-label="AI Insurance Claim Fighter">
+            <span className="shell__mark" aria-hidden="true">
+              <ShieldIcon />
+            </span>
+            <div className="shell__brand-text">
+              <strong className="shell__brand-title">AI Insurance Claim Fighter</strong>
+              <span className="shell__brand-sub">IRDAI claim compliance docket</span>
+            </div>
+          </a>
 
-      <aside className={`sidebar ${menuOpen ? "is-open" : ""}`} aria-label="Primary">
-        <div className="sidebar__brand">
-          <span className="sidebar__logo">
-            <ShieldIcon />
-          </span>
-          <span>
-            <strong>AI Claim Fighter</strong>
-            <small>Decision support</small>
-          </span>
-        </div>
-
-        <nav className="sidebar__nav">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `nav-link ${isActive ? "nav-link--active" : ""}`.trim()
-              }
-              onClick={() => setMenuOpen(false)}
+          <div className="shell__controls">
+            <button
+              type="button"
+              className="icon-button theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === "light" ? "Switch to night mode" : "Switch to day mode"}
+              aria-pressed={theme === "dark"}
+              title={theme === "light" ? "Switch to night mode" : "Switch to day mode"}
             >
-              {item.icon}
-              <span>{item.label}</span>
-            </NavLink>
-          ))}
-        </nav>
+              <span aria-hidden="true" style={{ fontSize: "1.1rem", lineHeight: 1 }}>
+                {theme === "light" ? "🌙" : "☀️"}
+              </span>
+            </button>
 
-        <div className="sidebar__footer">
-          <p className="sidebar__footer-label">Backend</p>
-          <code className="sidebar__endpoint">{API_BASE_URL}</code>
-          <p className="sidebar__note">
-            AI-assisted assessment. Model output is not a regulatory finding.
-          </p>
+            <button
+              type="button"
+              className="icon-button profile-button"
+              aria-label="Profile"
+              title="Profile"
+              onClick={() => navigate("/profile")}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M20 21a8 8 0 0 0-16 0" />
+                <circle cx="12" cy="8" r="4" />
+              </svg>
+            </button>
+          </div>
         </div>
-      </aside>
 
-      <div className="shell__main">
-        <header className="topbar">
-          <button
-            type="button"
-            className="icon-button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-expanded={menuOpen}
-            aria-label="Toggle navigation"
-          >
-            <MenuIcon />
-          </button>
-          <span className="topbar__crumb">
-            {location.pathname === "/"
-              ? "Dashboard"
-              : location.pathname.startsWith("/claims/new")
-                ? "New claim"
-                : location.pathname.startsWith("/history")
-                  ? "Claim history"
-                  : "Claim result"}
-          </span>
-          <span className="topbar__badge">Internal demo</span>
-        </header>
+        <nav className="shell__nav" aria-label="Primary">
+          <div className="shell__nav-inner">
+            {NAV_ITEMS.map((item) => {
+              const active = item.match(location.pathname);
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={`shell__nav-link ${active ? "is-active" : ""}`.trim()}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
+      </header>
 
-        <main className="content" id="main-content">
-          {children}
-        </main>
+      <main className="shell__main" id="main-content">
+        {children}
+      </main>
 
-        <footer className="footer">
-          <span>AI Claim Fighter</span>
+      <footer className="shell__footer">
+        <div className="shell__footer-inner">
           <span>
-            Verdicts and scores come from the backend API. Nothing on this page is
-            generated locally.
+            AI assessments are advisory. Regulatory references come from
+            retrieved IRDAI material.
           </span>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 }

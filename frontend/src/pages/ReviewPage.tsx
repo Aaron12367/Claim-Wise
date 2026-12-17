@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { ClaimSubNav } from "../components/claims/ClaimSubNav";
 import { VerdictBadge } from "../components/claims/VerdictBadge";
 import { ReviewForm } from "../components/review/ReviewForm";
 import { ReviewList } from "../components/review/ReviewList";
@@ -9,7 +10,9 @@ import { Card, CardHeader } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useClaimHistory } from "../context/ClaimHistoryContext";
+import { userFacingReasoning } from "../lib/format";
 import type { HumanReview } from "../lib/types";
+import { ScaleIcon } from "../components/layout/icons";
 
 export function ReviewPage() {
   const { claimId = "" } = useParams();
@@ -21,7 +24,7 @@ export function ReviewPage() {
   if (!claim) {
     return (
       <div className="page page--narrow">
-        <PageHeader eyebrow="Human review" title="Claim not found" />
+        <PageHeader title="Claim not found" />
         <Card>
           <EmptyState
             title="This claim is not in the browser history"
@@ -40,7 +43,7 @@ export function ReviewPage() {
   if (!claim.decision) {
     return (
       <div className="page page--narrow">
-        <PageHeader eyebrow="Human review" title="Review unavailable" />
+        <PageHeader title="Review unavailable" />
         <Card>
           <Alert tone="warning" title="No AI decision to review">
             The claim has no assessment result in this browser. Run or retry the
@@ -62,28 +65,46 @@ export function ReviewPage() {
   }
 
   return (
-    <div className="page page--narrow">
+    <div className="page">
       <PageHeader
-        eyebrow="Human review"
-        title="Review decision"
+        title="Human review"
         description={`Claim ${claim.claim.claim_id}`}
         actions={
-          <Link className="button button--secondary" to={`/claims/${claim.claim.claim_id}`}>
-            Back to result
-          </Link>
+          <div className="button-row">
+            <Link className="button button--secondary" to="/review">
+              Review queue
+            </Link>
+            <Link
+              className="button button--secondary"
+              to={`/claims/${claim.claim.claim_id}`}
+            >
+              Back to result
+            </Link>
+          </div>
         }
       />
 
-      <Card>
-        <CardHeader
-          title="AI decision under review"
-          description="The original verdict and reasoning are preserved with the review record."
-        />
-        <div className="review-system">
-          <VerdictBadge verdict={claim.decision.verdict} />
-          <code className="review-system__code">{claim.decision.verdict}</code>
+      <ClaimSubNav claimId={claim.claim.claim_id} />
+
+      <Card className="review-headline">
+        <div className="review-headline__main">
+          <span className="review-headline__icon" aria-hidden="true">
+            <ScaleIcon />
+          </span>
+          <div>
+            <p className="review-headline__label">System verdict under review</p>
+            <div className="review-system">
+              <VerdictBadge verdict={claim.decision.verdict} size="large" />
+              <code className="review-system__code">{claim.decision.verdict}</code>
+            </div>
+            <p className="review-system__reasoning">
+              {userFacingReasoning(claim.decision.reasoning, claim.decision.verdict)}
+            </p>
+          </div>
         </div>
-        <p className="review-system__reasoning">{claim.decision.reasoning}</p>
+        <Link className="text-link" to={`/claims/${claim.claim.claim_id}`}>
+          Open full result
+        </Link>
       </Card>
 
       {lastRecorded ? (
@@ -95,25 +116,27 @@ export function ReviewPage() {
         </Alert>
       ) : null}
 
-      <Card>
-        <CardHeader
-          title="Submit reviewer feedback"
-          description="Recorded append-only by the backend. reward_signal remains null; no RL or automatic retraining runs."
-        />
-        <ReviewForm
-          claimId={claim.claim.claim_id}
-          systemVerdict={claim.decision.verdict}
-          onRecorded={handleRecorded}
-        />
-      </Card>
+      <div className="review-layout">
+        <Card className="review-layout__main">
+          <CardHeader
+            title="Submit reviewer feedback"
+            description="Your decision is recorded for audit tracking. Agreement gives a bounded reward to the retrieval strategy only; it does not retrain models or change verdicts."
+          />
+          <ReviewForm
+            claimId={claim.claim.claim_id}
+            systemVerdict={claim.decision.verdict}
+            onRecorded={handleRecorded}
+          />
+        </Card>
 
-      <Card>
-        <CardHeader
-          title="Recorded reviews"
-          description="Loaded from the backend for this claim."
-        />
-        <ReviewList claimId={claim.claim.claim_id} refreshKey={refreshKey} />
-      </Card>
+        <Card className="review-layout__aside">
+          <CardHeader
+            title="Recorded reviews"
+            description="Review history recorded for this claim."
+          />
+          <ReviewList claimId={claim.claim.claim_id} refreshKey={refreshKey} />
+        </Card>
+      </div>
     </div>
   );
 }

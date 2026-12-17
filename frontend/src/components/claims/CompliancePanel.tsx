@@ -29,12 +29,12 @@ export function CompliancePanel({ compliance }: { compliance: ComplianceResult |
     return (
       <Card>
         <CardHeader
-          title="IRDAI compliance evidence"
-          description="The backend did not provide a compliance result for this claim."
+          title="IRDAI Regulatory Citations"
+          description="No regulatory retrieval output was returned for this claim."
         />
         <p className="muted">
-          The compliance stage may have been skipped by routing, or the assessment
-          failed. No regulatory finding is implied.
+          The compliance check may have been skipped by routing, or the assessment did
+          not complete. No regulatory finding is implied.
         </p>
       </Card>
     );
@@ -45,12 +45,18 @@ export function CompliancePanel({ compliance }: { compliance: ComplianceResult |
   return (
     <Card>
       <CardHeader
-        title="IRDAI compliance evidence"
-        description="Retrieved regulatory context returned by the backend RAG stage."
+        title="IRDAI Regulatory Citations"
+        description="Retrieved primary-source passages from the IRDAI regulatory corpus."
         actions={
           <div className="badge-row">
             <Badge tone="info">{retrievalLabel(compliance.retrieval_status)}</Badge>
-            <Badge tone={compliance.compliance_assessment?.status === "REQUIRES_REVIEW" ? "escalate" : "neutral"}>
+            <Badge
+              tone={
+                compliance.compliance_assessment?.status === "REQUIRES_REVIEW"
+                  ? "escalate"
+                  : "neutral"
+              }
+            >
               {complianceLabel(compliance.compliance_assessment?.status ?? "unknown")}
             </Badge>
           </div>
@@ -58,44 +64,61 @@ export function CompliancePanel({ compliance }: { compliance: ComplianceResult |
       />
 
       {compliance.compliance_assessment?.reasoning ? (
-        <p className="compliance__reasoning">
-          {compliance.compliance_assessment.reasoning}
-        </p>
+        <div className="compliance__summary">
+          <strong className="compliance__summary-label">Compliance assessment</strong>
+          <p className="compliance__reasoning">
+            {compliance.compliance_assessment.reasoning}
+          </p>
+        </div>
       ) : null}
 
       {chunks.length === 0 ? (
         <div className="compliance__empty">
-          <strong>No relevant IRDAI material was retrieved.</strong>
+          <strong>No matching IRDAI clause was retrieved.</strong>
           <p className="muted">
-            The backend reported <code>{compliance.retrieval_status}</code>. This is
-            an evidence limitation, not a compliance finding.
+            Retrieval status: <code>{compliance.retrieval_status}</code>. This indicates
+            insufficient retrieved evidence rather than a regulatory finding.
           </p>
         </div>
       ) : (
-        <ol className="compliance__list">
+        <ol className="citation-list">
           {chunks.map((chunk) => (
-            <li key={chunk.chunk_id} className="compliance__item">
-              <div className="compliance__item-head">
-                <strong>{chunk.document_title || chunk.source}</strong>
-                <span className="compliance__score">
-                  similarity {Number(chunk.score).toFixed(4)}
+            <li key={chunk.chunk_id} className="citation-block">
+              <div className="citation-block__header">
+                <div className="citation-block__ids">
+                  <code className="citation-id">{chunk.chunk_id}</code>
+                  {chunk.doc_id ? (
+                    <code className="citation-doc-id">{chunk.doc_id}</code>
+                  ) : null}
+                  <span className="citation-title">
+                    {chunk.document_title || chunk.source}
+                  </span>
+                </div>
+                <span className="citation-score">
+                  match {Number(chunk.score).toFixed(4)}
                 </span>
               </div>
-              <p className="compliance__citation">
-                {chunk.source}
-                {chunk.page_or_section ? ` · ${chunk.page_or_section}` : ""}
-                {chunk.section ? ` · ${chunk.section}` : ""}
-                {chunk.doc_id ? ` · ${chunk.doc_id}` : ""}
-              </p>
-              <blockquote className="compliance__text">{chunk.text}</blockquote>
+
+              <div className="citation-block__meta">
+                <span>Source: {chunk.source}</span>
+                {chunk.section ? <span>Section: {chunk.section}</span> : null}
+                {chunk.page_or_section ? (
+                  <span>Ref: {chunk.page_or_section}</span>
+                ) : null}
+                {chunk.page_number !== null && chunk.page_number !== undefined ? (
+                  <span>Page {chunk.page_number}</span>
+                ) : null}
+              </div>
+
+              <blockquote className="citation-quote">{chunk.text}</blockquote>
             </li>
           ))}
         </ol>
       )}
 
       <p className="caveat">
-        Retrieved passages are regulatory context only. They are not proof of fraud
-        and are not an automatic basis for rejection.
+        Quoted clauses are retrieved regulatory text for legal verification. They do
+        not by themselves establish fraud or justify rejection.
       </p>
     </Card>
   );

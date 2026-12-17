@@ -68,18 +68,45 @@ describe("ResultsPage", () => {
 
     expect(screen.getAllByText("Escalate for appeal").length).toBeGreaterThan(0);
     expect(screen.getByText("ESCALATE_FOR_APPEAL")).toBeInTheDocument();
-    expect(
-      screen.getByText(/model outputs do not satisfy/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText("LOW_RISK")).toBeInTheDocument();
-    expect(screen.getByText("0.4500")).toBeInTheDocument();
-    expect(screen.getByText("0.3500")).toBeInTheDocument();
+    expect(screen.getByText(/claim is escalated for human review/i)).toBeInTheDocument();
+    expect(screen.queryByText(/model outputs do not satisfy/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Naive Bayes|risk_score/i)).not.toBeInTheDocument();
     expect(
       screen.getByText(/IRDAI Master Circular on Health Insurance Business/),
     ).toBeInTheDocument();
     expect(screen.getByText(/p\. 12/)).toBeInTheDocument();
+    expect(screen.getByText(/irdai:12:0/)).toBeInTheDocument();
     expect(screen.getByText(/Illustrative retrieved passage/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/not proof of fraud/i).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("link", { name: /view ai analysis/i })).not.toBeInTheDocument();
+    expect(screen.queryByText("Workflow stages")).not.toBeInTheDocument();
+    expect(screen.getByText("What to do next")).toBeInTheDocument();
+    expect(screen.getByText(/Ask the insurer\/TPA in writing to reconsider/i)).toBeInTheDocument();
+    expect(screen.getByText(/Escalate to the Insurance Ombudsman/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Council for Insurance Ombudsmen/i }),
+    ).toHaveAttribute("href", "https://cioins.co.in/");
+  });
+
+  it("tells the user what is missing when information is insufficient", () => {
+    seedClaims([
+      makeStoredClaim({
+        decision: makeDecision({
+          verdict: "INSUFFICIENT_INFO",
+          reasoning: "Provide continuous coverage in months.",
+        }),
+        features: { ...SAMPLE_FEATURES, rejection_reason: "NON_DISCLOSURE" },
+      }),
+    ]);
+
+    renderResults();
+
+    expect(screen.getAllByText("Insufficient information").length).toBeGreaterThan(0);
+    expect(screen.getByText("What to do next")).toBeInTheDocument();
+    expect(screen.getByText(/could not support an appeal conclusion yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/include continuous coverage in months and whether fraud/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /submit claim with details/i }),
+    ).toHaveAttribute("href", "/claims/new");
   });
 
   it("shows a clear assessment-unavailable state without inventing a verdict", () => {
@@ -99,7 +126,7 @@ describe("ResultsPage", () => {
     expect(
       screen.getByText("The claim assessment workflow is not available."),
     ).toBeInTheDocument();
-    expect(screen.getByText(/HTTP status: 503/)).toBeInTheDocument();
+    expect(screen.queryByText(/HTTP status/i)).not.toBeInTheDocument();
     expect(screen.queryByText("Final verdict")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /retry assessment/i })).toBeInTheDocument();
   });
@@ -112,7 +139,7 @@ describe("ResultsPage", () => {
         decision: null,
         assessmentError: {
           code: "NETWORK_ERROR",
-          message: "Cannot reach the backend.",
+          message: "The service is temporarily unavailable. Please try again in a moment.",
           status: 0,
         },
       }),
@@ -126,13 +153,15 @@ describe("ResultsPage", () => {
     expect(assessMock).toHaveBeenCalledWith("claim-test-001", SAMPLE_FEATURES);
   });
 
-  it("shows the local-history limitation when the claim is unknown", () => {
+  it("shows a clear message when the claim is unknown", () => {
     renderResults();
 
     expect(
       screen.getByText("This claim is not in the browser history"),
     ).toBeInTheDocument();
-    expect(screen.getByText(/no claim lookup endpoint/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/not available in this browser’s saved claim history/i),
+    ).toBeInTheDocument();
   });
 
   it("keeps a decision-free claim visible after construction", () => {

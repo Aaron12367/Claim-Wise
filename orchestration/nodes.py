@@ -199,10 +199,18 @@ class WorkflowNodes:
                 dict(claim_input) if isinstance(claim_input, Mapping) else {}
             ),
         }
+        routing_metadata = None
+        if hasattr(self.policy, "retrieval_request"):
+            query, strategy, context = self.policy.retrieval_request(payload["claim_context"])
+            payload["compliance_query"] = query
+            routing_metadata = {"strategy": strategy, "context": context}
 
         try:
             result = self.rag.assess(payload)
-            return _state_fields(result)
+            fields = _state_fields(result)
+            if routing_metadata and isinstance(fields.get("rag_result"), dict):
+                fields["rag_result"]["routing_feedback"] = routing_metadata
+            return fields
         except Exception as exc:  # noqa: BLE001 - node boundary records failures
             return {
                 "rag_result": None,

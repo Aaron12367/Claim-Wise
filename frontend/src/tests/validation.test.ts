@@ -11,9 +11,8 @@ const validForm = {
   claimAmount: "25000.00",
   diagnosisCode: "A01.1",
   policyId: "POLICY-EXAMPLE-001",
-  networkStatus: "in_network",
-  claimHistory: "0",
-  policyTenure: "60",
+  rejectionReason: "MISSING_DOCUMENTS" as const,
+  rejectionDate: "2025-01-15",
 };
 
 describe("claim form validation", () => {
@@ -26,9 +25,8 @@ describe("claim form validation", () => {
     expect(errors.claimAmount).toMatch(/required/i);
     expect(errors.diagnosisCode).toMatch(/required/i);
     expect(errors.policyId).toMatch(/required/i);
-    expect(errors.networkStatus).toMatch(/required/i);
-    expect(errors.claimHistory).toMatch(/required/i);
-    expect(errors.policyTenure).toMatch(/required/i);
+    expect(errors.rejectionReason).toMatch(/required/i);
+    expect(errors.rejectionDate).toMatch(/required/i);
   });
 
   it("rejects malformed amounts, diagnosis codes, and policy IDs", () => {
@@ -43,14 +41,24 @@ describe("claim form validation", () => {
     expect(errors.policyId).toMatch(/letters, digits/i);
   });
 
-  it("rejects negative assessment numbers", () => {
+  it("rejects incomplete moratorium facts for non-disclosure", () => {
     const errors = validateClaimForm({
       ...validForm,
-      claimHistory: "-1",
-      policyTenure: "-5",
+      rejectionReason: "NON_DISCLOSURE",
+      continuousCoverageMonths: "-1",
+      establishedFraud: "",
     });
-    expect(errors.claimHistory).toMatch(/non-negative/i);
-    expect(errors.policyTenure).toMatch(/non-negative/i);
+    expect(errors.continuousCoverageMonths).toMatch(/whole months/i);
+    expect(errors.establishedFraud).toMatch(/State whether fraud/i);
+  });
+
+  it("requires the denial-letter fact for a missing policy reference", () => {
+    const errors = validateClaimForm({
+      ...validForm,
+      rejectionReason: "NO_POLICY_REFERENCE",
+      policyReferenceInDenial: "",
+    });
+    expect(errors.policyReferenceInDenial).toMatch(/Confirm whether/i);
   });
 });
 

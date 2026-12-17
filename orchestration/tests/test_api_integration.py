@@ -123,7 +123,7 @@ def test_fastapi_records_and_lists_human_review(client):
     assert review_data["system_verdict"] == "APPROVE"
     assert review_data["reviewer_verdict"] == "ESCALATE_FOR_APPEAL"
     assert review_data["overturned"] is True
-    assert review_data["reward_signal"] is None
+    assert review_data["reward_signal"] == -1.0
     assert review_data["system_reasoning"]
 
     listing = client.get(f"/api/v1/claims/{claim_id}/reviews")
@@ -180,7 +180,7 @@ def test_fastapi_validates_assessment_features(client):
 
     response = client.post(
         f"/api/v1/claims/{claim_id}/assessment",
-        json={"network_status": "in_network"},
+        json={"claim_history": "many", "continuous_coverage_months": -1},
     )
 
     assert response.status_code == 422

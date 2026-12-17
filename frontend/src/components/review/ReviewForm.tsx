@@ -63,7 +63,7 @@ export function ReviewForm({ claimId, systemVerdict, onRecorded }: ReviewFormPro
       const described = describeApiError(caught);
       if (described.code === "CONFLICT") {
         setError(
-          "No AI decision is stored for this claim in the current backend process. Run the assessment first, then submit the review.",
+          "An AI decision is not available for this claim yet. Run the assessment first, then submit the review.",
         );
       } else {
         setError(described.message);
@@ -147,7 +147,7 @@ export function ReviewForm({ claimId, systemVerdict, onRecorded }: ReviewFormPro
           Record review
         </Button>
         <span className="muted">
-          No reward signal or automatic policy update is performed.
+          Agreement is stored as a +1/−1 reward for the retrieval strategy only; it does not change this verdict.
         </span>
       </div>
     </form>

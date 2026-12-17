@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
+import { ClaimSubNav } from "../components/claims/ClaimSubNav";
 import { CompliancePanel } from "../components/claims/CompliancePanel";
+import { NextStepsPanel } from "../components/claims/NextStepsPanel";
+
 import { DocumentList } from "../components/claims/DocumentList";
-import { ScoreCard } from "../components/claims/ScoreCard";
 import { StatusBadge } from "../components/claims/StatusBadge";
 import { VerdictBadge } from "../components/claims/VerdictBadge";
 import { Alert } from "../components/ui/Alert";
@@ -16,37 +18,46 @@ import { assessClaim, describeApiError } from "../lib/api";
 import {
   formatAmount,
   formatDateTime,
-  formatScore,
+  userFacingReasoning,
   verdictLabel,
   verdictTone,
 } from "../lib/format";
+import {
+  ReviewIcon,
+  ShieldIcon,
+} from "../components/layout/icons";
 
 export function ResultsPage() {
-  const { claimId = "" } = useParams();
-  const { getClaim, updateClaim } = useClaimHistory();
-  const claim = getClaim(claimId);
+  const { claimId } = useParams();
+  const navigate = useNavigate();
+  const { claims, getClaim, updateClaim } = useClaimHistory();
+  const claim = claimId ? getClaim(claimId) : claims[0];
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
 
   if (!claim) {
     return (
       <div className="page page--narrow">
-        <PageHeader eyebrow="Claim result" title="Claim not found" />
+        <PageHeader
+          title="Decision Report"
+          description="Final verdict and retrieved IRDAI regulatory citations for a claim."
+        />
         <Card>
           <EmptyState
-            title="This claim is not in the browser history"
+            title={
+              claimId
+                ? "This claim is not in the browser history"
+                : "No claim selected"
+            }
             description={
-              <>
-                The current backend exposes no claim lookup endpoint, so results are
-                read from the browser-local snapshot created when the claim was
-                submitted. Clear browser storage, a different browser, or a different
-                device will not have this record.
-              </>
+              claimId
+                ? "This claim is not available in this browser’s saved claim history. Open it from the history page on the same browser, or submit a new claim."
+                : "Submit a claim or open one from your claim history to read its decision report and IRDAI regulatory citations."
             }
             action={
               <div className="button-row">
                 <Link className="button button--primary" to="/claims/new">
-                  Submit a claim
+                  Submit claim
                 </Link>
                 <Link className="button button--secondary" to="/history">
                   View claim history
@@ -89,111 +100,73 @@ export function ResultsPage() {
   return (
     <div className="page page--narrow">
       <PageHeader
-        eyebrow="Claim result"
-        title="Assessment result"
-        description={`Claim ${claim.claimId}`}
+        title="Decision Report"
+        description={`Claim ${claim.claim.claim_id}`}
         actions={
-          <Link className="button button--secondary" to="/history">
-            Back to history
-          </Link>
-        }
-      />
-
-      <Card>
-        <div className="claim-meta-head">
-          <div>
-            <p className="muted">Submitted {formatDateTime(claim.claim.submitted_at)}</p>
-            <h2 className="claim-id">{claim.claim.claim_id}</h2>
-          </div>
-          <div className="badge-row">
-            <StatusBadge claim={claim} />
-            <VerdictBadge verdict={decision?.verdict ?? null} />
-          </div>
-        </div>
-
-        <dl className="meta-grid">
-          <div>
-            <dt>Claim amount</dt>
-            <dd>{formatAmount(claim.claim.claim_amount)}</dd>
-          </div>
-          <div>
-            <dt>Diagnosis code</dt>
-            <dd>{claim.claim.diagnosis_code}</dd>
-          </div>
-          <div>
-            <dt>Policy ID</dt>
-            <dd>{claim.claim.policy_id}</dd>
-          </div>
-          <div>
-            <dt>Intake status</dt>
-            <dd>{claim.claim.processing_status}</dd>
-          </div>
-        </dl>
-
-        <div className="subsection">
-          <h3 className="subsection__title">Supporting documents</h3>
-          <DocumentList documents={claim.claim.supporting_documents} />
-        </div>
-      </Card>
-
-      {decision ? (
-        <>
-          <section
-            className={`result-hero result-hero--${verdictTone(decision.verdict)}`}
-            aria-label="Final verdict"
-          >
-            <p className="result-hero__eyebrow">Final verdict</p>
-            <p className="result-hero__verdict">{verdictLabel(decision.verdict)}</p>
-            <code className="result-hero__code">{decision.verdict}</code>
-            <div className="result-hero__reasoning">
-              <h3>Reasoning from the backend</h3>
-              <p>{decision.reasoning}</p>
-            </div>
-          </section>
-
-          <Card>
-            <CardHeader
-              title="Model assessment"
-              description="Values returned by the backend workflow. Null means not calculated; the UI never substitutes a value."
-            />
-            <div className="score-grid">
-              <ScoreCard
-                label="First-pass classification"
-                value={decision.assessment.initial_classification ?? "Not available"}
-                help="Naive Bayes classification. Not a final verdict."
-              />
-              <ScoreCard
-                label="Risk score"
-                value={formatScore(decision.assessment.risk_score)}
-                help="Structured model risk output. Scale is defined by the model configuration."
-              />
-              <ScoreCard
-                label="Fraud score"
-                value={formatScore(decision.assessment.fraud_score)}
-                help="Fraud-related model output. Not proof of fraud."
-              />
-            </div>
-          </Card>
-
-          <CompliancePanel compliance={decision.assessment.compliance} />
-
-          <Card>
-            <CardHeader
-              title="Human review"
-              description="A reviewer can confirm or override the AI verdict. The original verdict is preserved."
-            />
-            <div className="hero-actions">
+          <div className="button-row">
+            {claims.length > 1 ? (
+              <label className="claim-switcher">
+                <span className="sr-only">Select claim</span>
+                <select
+                  value={claim.claimId}
+                  onChange={(e) =>
+                    navigate(`/claims/${encodeURIComponent(e.target.value)}`)
+                  }
+                >
+                  {claims.map((c) => (
+                    <option key={c.claimId} value={c.claimId}>
+                      {c.claim.policy_id} ({c.claimId.slice(0, 12)})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {decision ? (
               <Link
                 className="button button--primary"
                 to={`/claims/${claim.claimId}/review`}
               >
-                Review this decision
+                <ReviewIcon />
+                Review decision
               </Link>
-              <span className="muted">
-                Feedback is recorded by the backend; no automatic policy update runs.
+            ) : null}
+            <Link className="button button--secondary" to="/history">
+              Claim history
+            </Link>
+          </div>
+        }
+      />
+
+      <ClaimSubNav claimId={claim.claimId} />
+
+      {decision ? (
+        <>
+          <section
+            className={`verdict-banner verdict-banner--${verdictTone(decision.verdict)}`}
+            aria-label="Final verdict"
+          >
+            <div className="verdict-banner__head">
+              <div>
+                <p className="verdict-banner__label">Final verdict</p>
+                <p className="verdict-banner__title">{verdictLabel(decision.verdict)}</p>
+                <code className="verdict-banner__code">{decision.verdict}</code>
+              </div>
+              <span className="verdict-banner__seal" aria-hidden="true">
+                <ShieldIcon />
               </span>
             </div>
-          </Card>
+            <div className="verdict-banner__reasoning">
+              <h3>Decision reasoning</h3>
+              <p>{userFacingReasoning(decision.reasoning, decision.verdict)}</p>
+            </div>
+          </section>
+
+          <NextStepsPanel
+            verdict={decision.verdict}
+            rejectionReason={claim.features.rejection_reason}
+          />
+
+          <CompliancePanel compliance={decision.assessment.compliance} />
         </>
       ) : (
         <Card>
@@ -213,8 +186,7 @@ export function ResultsPage() {
             >
               <p>{claim.assessmentError.message}</p>
               <p className="muted">
-                HTTP status: {claim.assessmentError.status || "network error"}. No
-                verdict or score is shown because none was returned.
+                No verdict or score is shown because none was returned.
               </p>
             </Alert>
           ) : (
@@ -224,12 +196,51 @@ export function ResultsPage() {
             <Button onClick={retryAssessment} loading={retrying}>
               Retry assessment
             </Button>
-            <Link className="button button--ghost" to="/claims/new">
+            <Link className="button button--secondary" to="/claims/new">
               Submit another claim
             </Link>
           </div>
         </Card>
       )}
+
+      <Card className="result-summary">
+        <div className="claim-meta-head">
+          <div>
+            <p className="muted">Submitted {formatDateTime(claim.claim.submitted_at)}</p>
+            <h2 className="claim-id">{claim.claim.claim_id}</h2>
+          </div>
+          <div className="badge-row">
+            <StatusBadge claim={claim} />
+            <VerdictBadge verdict={decision?.verdict ?? null} />
+          </div>
+        </div>
+
+        <dl className="meta-grid">
+          <div>
+            <dt>claim_amount</dt>
+            <dd className="mono">{formatAmount(claim.claim.claim_amount)}</dd>
+          </div>
+          <div>
+            <dt>diagnosis_code</dt>
+            <dd className="mono">{claim.claim.diagnosis_code}</dd>
+          </div>
+          <div>
+            <dt>policy_id</dt>
+            <dd className="mono">{claim.claim.policy_id}</dd>
+          </div>
+          <div>
+            <dt>processing_status</dt>
+            <dd className="mono">{claim.claim.processing_status}</dd>
+          </div>
+        </dl>
+
+
+
+        <div className="subsection">
+          <h3 className="subsection__title">supporting_documents</h3>
+          <DocumentList documents={claim.claim.supporting_documents} />
+        </div>
+      </Card>
     </div>
   );
 }

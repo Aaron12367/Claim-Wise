@@ -6,14 +6,53 @@ import { Alert } from "../components/ui/Alert";
 import { Card } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
 import { PageHeader } from "../components/ui/PageHeader";
+import { StatCard } from "../components/ui/StatCard";
 import { useClaimHistory } from "../context/ClaimHistoryContext";
+import {
+  AlertTriangleIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  PlusIcon,
+  SearchIcon,
+  ShieldIcon,
+  XCircleIcon,
+} from "../components/layout/icons";
 
-type Filter = "ALL" | "APPROVE" | "REJECT" | "ESCALATE_FOR_APPEAL" | "AWAITING";
+type Filter =
+  | "ALL"
+  | "APPROVE"
+  | "REJECT"
+  | "ESCALATE_FOR_APPEAL"
+  | "INSUFFICIENT_INFO"
+  | "AWAITING";
 
 export function HistoryPage() {
   const { claims } = useClaimHistory();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("ALL");
+
+  const counts = useMemo(
+    () =>
+      claims.reduce(
+        (accumulator, claim) => {
+          accumulator.total += 1;
+          if (claim.decision?.verdict === "APPROVE") {
+            accumulator.approved += 1;
+          } else if (claim.decision?.verdict === "REJECT") {
+            accumulator.rejected += 1;
+          } else if (claim.decision?.verdict === "ESCALATE_FOR_APPEAL") {
+            accumulator.escalated += 1;
+          } else if (claim.decision?.verdict === "INSUFFICIENT_INFO") {
+            accumulator.insufficient += 1;
+          } else {
+            accumulator.awaiting += 1;
+          }
+          return accumulator;
+        },
+        { total: 0, approved: 0, rejected: 0, escalated: 0, insufficient: 0, awaiting: 0 },
+      ),
+    [claims],
+  );
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -43,29 +82,81 @@ export function HistoryPage() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="History"
         title="Claim history"
-        description="Previously submitted claims and the decisions returned by the backend, stored in this browser."
+        description="Review past claims, decisions, and outcomes in one place."
         actions={
           <Link className="button button--primary" to="/claims/new">
+            <PlusIcon />
             Submit a claim
           </Link>
         }
       />
 
-      <Alert tone="info" title="Where this history comes from">
-        The backend currently provides intake, assessment, and review endpoints but
-        no claim list endpoint. This page therefore reads browser-local snapshots of
-        real API responses. Server restarts or clearing browser storage will not
-        remove these rows, but another browser or device will not show them.
+      <section className="stats-strip" aria-label="History summary">
+        <StatCard
+          compact
+          label="Total"
+          value={counts.total}
+          hint="All claims"
+          icon={<ShieldIcon />}
+          tone="neutral"
+        />
+        <StatCard
+          compact
+          label="Approved"
+          value={counts.approved}
+          hint="Verdict APPROVE"
+          icon={<CheckCircleIcon />}
+          tone="approve"
+        />
+        <StatCard
+          compact
+          label="Rejected"
+          value={counts.rejected}
+          hint="Verdict REJECT"
+          icon={<XCircleIcon />}
+          tone="reject"
+        />
+        <StatCard
+          compact
+          label="Escalated"
+          value={counts.escalated}
+          hint="Needs review"
+          icon={<AlertTriangleIcon />}
+          tone="escalate"
+        />
+        <StatCard
+          compact
+          label="Insufficient info"
+          value={counts.insufficient}
+          hint="More information needed"
+          icon={<AlertTriangleIcon />}
+          tone="insufficient"
+        />
+        <StatCard
+          compact
+          label="Awaiting"
+          value={counts.awaiting}
+          hint="No decision yet"
+          icon={<ClockIcon />}
+          tone="info"
+        />
+      </section>
+
+      <Alert tone="info" title="History view">
+        This view shows claims reviewed in this browser. Claims filed from another
+        device or browser may not appear here.
       </Alert>
 
-      <Card padded={false}>
+      <Card padded={false} className="history-card">
         <div className="toolbar">
           <div className="toolbar__search">
             <label className="sr-only" htmlFor="history-search">
               Search claims
             </label>
+            <span className="toolbar__search-icon" aria-hidden="true">
+              <SearchIcon />
+            </span>
             <input
               id="history-search"
               type="search"
@@ -85,6 +176,7 @@ export function HistoryPage() {
               <option value="APPROVE">Approved</option>
               <option value="REJECT">Rejected</option>
               <option value="ESCALATE_FOR_APPEAL">Escalate for appeal</option>
+              <option value="INSUFFICIENT_INFO">Insufficient information</option>
               <option value="AWAITING">Awaiting assessment</option>
             </select>
           </div>
@@ -96,6 +188,7 @@ export function HistoryPage() {
             description="Submit a claim to populate the history."
             action={
               <Link className="button button--primary" to="/claims/new">
+                <PlusIcon />
                 Submit a claim
               </Link>
             }
@@ -106,7 +199,29 @@ export function HistoryPage() {
             description="Adjust the search text or verdict filter."
           />
         ) : (
-          <ClaimTable claims={filtered} />
+          <>
+            <div className="table-meta">
+              <span>
+                Showing <strong>{filtered.length}</strong> of{" "}
+                <strong>{claims.length}</strong> claims
+              </span>
+              {query || filter !== "ALL" ? (
+                <button
+                  type="button"
+                  className="text-button text-button--neutral"
+                  onClick={() => {
+                    setQuery("");
+                    setFilter("ALL");
+                  }}
+                >
+                  Clear filters
+                </button>
+              ) : null}
+            </div>
+            <div className="table-scroll" tabIndex={0} aria-label="Claims table">
+              <ClaimTable claims={filtered} />
+            </div>
+          </>
         )}
       </Card>
     </div>

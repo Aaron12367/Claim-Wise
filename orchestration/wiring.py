@@ -18,11 +18,15 @@ from orchestration.service import ClaimWorkflowService
 def build_workflow_service(
     ml: Any,
     rag: Any,
-    policy: WorkflowPolicy | None = None,
+    policy: Any | None = None,
     review_store: HumanReviewStore | None = None,
 ) -> ClaimWorkflowService:
     """Build a service from existing ML/RAG components or test doubles."""
-    resolved_policy = policy or WorkflowPolicy()
+    resolved_policy = policy
+    if resolved_policy is None:
+        from orchestration.health_policy import HealthEvidencePolicy
+
+        resolved_policy = HealthEvidencePolicy()
     graph = build_workflow_graph(ml=ml, rag=rag, policy=resolved_policy)
     return ClaimWorkflowService(
         graph=graph,
@@ -48,12 +52,13 @@ def build_default_workflow(
     if resolved_policy is None and policy_path is not None:
         resolved_policy = WorkflowPolicy.from_json(policy_path)
     if resolved_policy is None:
-        resolved_policy = WorkflowPolicy()
+        from orchestration.health_policy import HealthEvidencePolicy
+        resolved_policy = HealthEvidencePolicy()
 
-    from ml.inference import ClaimAssessmentPipeline
+    from ml.readiness import load_health_model
     from rag.pipeline import RagPipeline
 
-    ml = ClaimAssessmentPipeline.load(ml_model_dir)
+    ml = load_health_model(ml_model_dir)
     rag = RagPipeline.load(rag_index_dir)
 
     if review_store is None:

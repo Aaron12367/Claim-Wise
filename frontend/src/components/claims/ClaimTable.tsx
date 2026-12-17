@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import { formatAmount, formatDateTime } from "../../lib/format";
 import type { StoredClaim } from "../../lib/storage";
+import { FileIcon } from "../layout/icons";
 import { StatusBadge } from "./StatusBadge";
 import { VerdictBadge } from "./VerdictBadge";
 
@@ -26,14 +27,23 @@ export function ClaimTable({ claims }: { claims: StoredClaim[] }) {
           {claims.map((claim) => (
             <tr key={claim.claimId}>
               <td>
-                <Link className="table-link" to={`/claims/${claim.claimId}`}>
-                  {claim.claimId.slice(0, 12)}…
-                </Link>
-                <span className="table-subtext">{claim.claim.diagnosis_code}</span>
+                <div className="claim-cell">
+                  <span className="claim-cell__icon" aria-hidden="true">
+                    <FileIcon />
+                  </span>
+                  <span>
+                    <Link className="table-link" to={`/claims/${claim.claimId}`}>
+                      {claim.claimId.slice(0, 12)}…
+                    </Link>
+                    <span className="table-subtext">{claim.claim.diagnosis_code}</span>
+                  </span>
+                </div>
               </td>
-              <td>{formatDateTime(claim.claim.submitted_at)}</td>
+              <td className="table-date">{formatDateTime(claim.claim.submitted_at)}</td>
               <td className="numeric">{formatAmount(claim.claim.claim_amount)}</td>
-              <td>{claim.claim.policy_id}</td>
+              <td>
+                <span className="policy-chip">{claim.claim.policy_id}</span>
+              </td>
               <td>
                 <StatusBadge claim={claim} />
               </td>
@@ -41,7 +51,11 @@ export function ClaimTable({ claims }: { claims: StoredClaim[] }) {
                 <VerdictBadge verdict={claim.decision?.verdict ?? null} />
               </td>
               <td className="table-actions">
-                <Link className="text-link" to={`/claims/${claim.claimId}`}>
+                <Link
+                  className="table-action"
+                  to={`/claims/${claim.claimId}`}
+                  aria-label={`View claim ${claim.claimId}`}
+                >
                   View
                 </Link>
               </td>
