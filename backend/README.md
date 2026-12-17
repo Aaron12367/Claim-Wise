@@ -1,5 +1,21 @@
 # AI Claim Fighter -- Backend (Phase 1)
 
+## Persistent storage
+
+The API now stores claims, assessments and human reviews in SQLite using
+Python's `sqlite3`. By default the file is `data/claim_fighter.db`; set
+`CLAIM_DATABASE_PATH` to override it. Validated uploads and extracted PDF text
+are kept on disk under `data/uploads/` (override with `CLAIM_UPLOADS_DIR`).
+SQLite contains metadata, references and assessment/review JSON, **not PDF
+bytes or extracted document content**. Both directories are ignored by Git.
+Tables and lookup indexes are created automatically when the app starts.
+
+The existing endpoints retain their response shapes. A new process can
+assess a previously submitted claim and retrieve its review history.
+The React dashboard and claim history currently use browser localStorage,
+so they do **not** yet synchronize across users or devices; this backend
+change does not implement authentication or frontend migration.
+
 FastAPI backend for claim intake. This phase implements **only** the API
 boundary described in `PROJECT CONTEXT.md` and `CONTRACTS.md`: claim metadata
 validation, supporting-document validation, structured responses, CORS, and

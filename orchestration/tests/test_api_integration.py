@@ -22,9 +22,10 @@ CLAIM_DATA = {
 
 
 @pytest.fixture()
-def app_settings() -> Settings:
+def app_settings(tmp_path) -> Settings:
     # Disable auto-loading so tests use the injected fake workflow service.
-    return Settings(environment="test", workflow_enabled=False)
+    return Settings(environment="test", workflow_enabled=False,
+                    database_path=str(tmp_path / "claims.db"), uploads_dir=str(tmp_path / "uploads"))
 
 
 @pytest.fixture()

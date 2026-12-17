@@ -144,7 +144,10 @@ class ClaimService:
             processing_status=ProcessingStatus.RECEIVED,
             extracted_document_text=extracted_text,
         )
-        self._repository.add(record)
+        if hasattr(self._repository, "add_claim"):
+            self._repository.add_claim(record, tuple(documents))
+        else:
+            self._repository.add(record)
 
         # Extension point for Phase 2: invoke the ML/RAG/LangGraph assessment
         # here and persist real results. Nothing is fabricated in Phase 1.

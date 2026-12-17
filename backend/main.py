@@ -16,7 +16,7 @@ from backend.api.router import api_router
 from backend.api.routes import health
 from backend.core.config import Settings, get_settings
 from backend.core.error_handlers import register_exception_handlers
-from backend.repositories.claim_repository import InMemoryClaimRepository
+from backend.repositories.sqlite_store import SqliteReviewStore, SqliteStore
 from backend.services.claim_service import ClaimService
 from orchestration.api import router as workflow_router
 from orchestration.wiring import build_default_workflow
@@ -89,7 +89,7 @@ def create_app(
     )
 
     app.state.settings = settings
-    repository = InMemoryClaimRepository()
+    repository = SqliteStore(settings.database_path, settings.uploads_dir)
     app.state.claim_repository = repository
     app.state.claim_service = ClaimService(
         repository=repository,
@@ -103,6 +103,8 @@ def create_app(
                 rag_index_dir=settings.rag_index_dir,
                 policy_path=settings.workflow_policy_path,
                 review_store_path=settings.human_review_store_path,
+                review_store=SqliteReviewStore(repository),
+                decision_store=repository,
             )
         except (ImportError, FileNotFoundError, ValueError, RuntimeError, OSError) as exc:
             logger.warning(
@@ -110,6 +112,11 @@ def create_app(
                 exc,
             )
             workflow_service = None
+    elif workflow_service is not None:
+        # Injected workflows retain their test doubles but persist decisions
+        # and reviews for actual HTTP requests.
+        workflow_service._decision_store = repository
+        workflow_service._review_store = SqliteReviewStore(repository)
     app.state.workflow_service = workflow_service
 
     app.add_middleware(

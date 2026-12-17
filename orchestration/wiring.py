@@ -20,6 +20,7 @@ def build_workflow_service(
     rag: Any,
     policy: Any | None = None,
     review_store: HumanReviewStore | None = None,
+    decision_store: Any | None = None,
 ) -> ClaimWorkflowService:
     """Build a service from existing ML/RAG components or test doubles."""
     resolved_policy = policy
@@ -32,6 +33,7 @@ def build_workflow_service(
         graph=graph,
         policy=resolved_policy,
         review_store=review_store,
+        decision_store=decision_store,
     )
 
 
@@ -42,6 +44,7 @@ def build_default_workflow(
     policy_path: str | Path | None = None,
     review_store_path: str | Path | None = None,
     review_store: HumanReviewStore | None = None,
+    decision_store: Any | None = None,
 ) -> ClaimWorkflowService:
     """Load the Phase 2 models and Phase 3 index, then build the workflow.
 
@@ -73,6 +76,7 @@ def build_default_workflow(
         rag=rag,
         policy=resolved_policy,
         review_store=review_store,
+        decision_store=decision_store,
     )
 
 

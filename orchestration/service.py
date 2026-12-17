@@ -37,6 +37,7 @@ class ClaimWorkflowService:
         graph: Any,
         policy: WorkflowPolicy,
         review_store: HumanReviewStore | None = None,
+        decision_store: Any | None = None,
     ) -> None:
         self._graph = graph
         self.policy = policy
@@ -44,6 +45,7 @@ class ClaimWorkflowService:
             review_store if review_store is not None else InMemoryHumanReviewStore()
         )
         self._decisions: dict[str, ClaimDecision] = {}
+        self._decision_store = decision_store
         self._lock = Lock()
 
     @property
@@ -98,11 +100,15 @@ class ClaimWorkflowService:
             )
 
         decision = ClaimDecision.from_state(state)
+        if self._decision_store is not None:
+            self._decision_store.add_decision(decision)
         with self._lock:
             self._decisions[decision.claim_id] = decision
         return decision
 
     def latest_decision(self, claim_id: str) -> ClaimDecision | None:
+        if self._decision_store is not None:
+            return self._decision_store.latest_decision(claim_id)
         with self._lock:
             return self._decisions.get(claim_id)
 

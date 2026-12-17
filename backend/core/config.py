@@ -71,6 +71,8 @@ class Settings(BaseSettings):
     rag_index_dir: str = "rag/index"
     workflow_policy_path: str | None = None
     human_review_store_path: str = "orchestration/data/human_reviews.jsonl"
+    database_path: str = "data/claim_fighter.db"
+    uploads_dir: str = "data/uploads"
 
     @field_validator("api_v1_prefix")
     @classmethod
